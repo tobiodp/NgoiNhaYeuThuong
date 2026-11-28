@@ -465,7 +465,7 @@ diaryForm?.addEventListener('submit', async (event) => {
 
     diaryStatus.className = 'success';
     diaryStatus.textContent = isStudent
-      ? 'Đã mã hóa và lưu trang nhật ký an toàn!'
+      ? 'Đã lưu trang nhật ký an toàn!'
       : 'Đã lưu trang nhật ký trên thiết bị này!';
     triggerSparkleBurst();
     showMamWhisper(payload.mood);

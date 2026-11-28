@@ -6,9 +6,9 @@
   <h1>Cuốn sổ tay nhỏ <em>của riêng em.</em></h1>
   <p>
     <% if (currentUser && currentUser.role === roles.STUDENT) { %>
-      Mọi trang nhật ký của <strong><%= currentUser.nickname || currentUser.username %></strong> được mã hóa <strong>AES-256</strong> — chỉ mình em đọc được, ngay cả Thầy/Cô cũng không thể xem nếu em chưa bấm nút chia sẻ.
+      Mọi trang nhật ký của <strong><%= currentUser.nickname || currentUser.username %></strong> được bảo vệ riêng tư — chỉ mình em đọc được, ngay cả Thầy/Cô cũng không thể xem nếu em chưa bấm nút chia sẻ.
     <% } else { %>
-      Em có thể viết ngay và lưu riêng trên trình duyệt máy này, hoặc <a href="<%= pageRoutes.LOGIN %>">đăng nhập tài khoản học sinh</a> để mã hóa &amp; đồng bộ an toàn trên nhiều thiết bị.
+      Em có thể viết ngay và lưu riêng trên trình duyệt máy này, hoặc <a href="<%= pageRoutes.LOGIN %>">đăng nhập tài khoản học sinh</a> để lưu trữ &amp; đồng bộ an toàn trên nhiều thiết bị.
     <% } %>
   </p>
 </section>
