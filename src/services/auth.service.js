@@ -23,6 +23,13 @@ function sanitizePublicUser(user) {
   };
 }
 
+function isUniqueConstraintError(err) {
+  if (!err) return false;
+  if (err.code === '23505') return true;
+  if (typeof err.code === 'string' && err.code.startsWith('SQLITE_CONSTRAINT')) return true;
+  return typeof err.message === 'string' && err.message.includes('UNIQUE constraint failed');
+}
+
 export const authService = {
   async registerStudent({ username, nickname, password }) {
     const cleanUsername = typeof username === 'string' ? username.trim() : '';
@@ -47,14 +54,22 @@ export const authService = {
     }
 
     const passwordHash = await bcrypt.hash(password, CRYPTO_CONSTANTS.BCRYPT_ROUNDS);
-    const created = await userRepository.create({
-      id: crypto.randomUUID(),
-      username: cleanUsername,
-      nickname: cleanNickname || cleanUsername,
-      passwordHash,
-      role: ROLES.STUDENT,
-      createdAt: new Date().toISOString()
-    });
+    let created;
+    try {
+      created = await userRepository.create({
+        id: crypto.randomUUID(),
+        username: cleanUsername,
+        nickname: cleanNickname || cleanUsername,
+        passwordHash,
+        role: ROLES.STUDENT,
+        createdAt: new Date().toISOString()
+      });
+    } catch (err) {
+      if (isUniqueConstraintError(err)) {
+        throw new AppError(APP_MESSAGES.USERNAME_EXISTS, HTTP_STATUS.CONFLICT);
+      }
+      throw err;
+    }
 
     await auditService.log(created.id, AUDIT_ACTIONS.STUDENT_REGISTERED, created.id, AUDIT_SCOPES.AUTH);
     return sanitizePublicUser(created);
@@ -81,14 +96,22 @@ export const authService = {
     }
 
     const passwordHash = await bcrypt.hash(password, CRYPTO_CONSTANTS.BCRYPT_ROUNDS);
-    const created = await userRepository.create({
-      id: crypto.randomUUID(),
-      username: cleanUsername,
-      nickname: cleanUsername,
-      passwordHash,
-      role: cleanRole,
-      createdAt: new Date().toISOString()
-    });
+    let created;
+    try {
+      created = await userRepository.create({
+        id: crypto.randomUUID(),
+        username: cleanUsername,
+        nickname: cleanUsername,
+        passwordHash,
+        role: cleanRole,
+        createdAt: new Date().toISOString()
+      });
+    } catch (err) {
+      if (isUniqueConstraintError(err)) {
+        throw new AppError(APP_MESSAGES.USERNAME_EXISTS, HTTP_STATUS.CONFLICT);
+      }
+      throw err;
+    }
 
     return sanitizePublicUser(created);
   },

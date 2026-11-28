@@ -152,10 +152,19 @@ function buildCommonTablesSql(auditIdColumnDef) {
   `;
 }
 
+function ensureSqliteUsernameIndex(rawDb) {
+  try {
+    rawDb.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users(LOWER(username));');
+  } catch (err) {
+    console.warn('[DB] Could not create case-insensitive username index:', err.message);
+  }
+}
+
 function initSqliteMigrations(rawDb) {
   const existingUsers = rawDb.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'").get();
   if (!existingUsers) {
     rawDb.exec(buildCommonTablesSql('id INTEGER PRIMARY KEY AUTOINCREMENT'));
+    ensureSqliteUsernameIndex(rawDb);
     return;
   }
 
@@ -214,6 +223,7 @@ function initSqliteMigrations(rawDb) {
   if (!msgCols.includes('read_at')) {
     rawDb.exec('ALTER TABLE letter_messages ADD COLUMN read_at TEXT;');
   }
+  ensureSqliteUsernameIndex(rawDb);
 }
 
 let db;
@@ -294,6 +304,11 @@ export function initDatabase() {
       if (db.isPostgres) {
         await db.exec(buildCommonTablesSql('id BIGSERIAL PRIMARY KEY'));
         await db.exec('UPDATE letters SET last_student_activity_at = created_at WHERE last_student_activity_at IS NULL;');
+        try {
+          await db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_lower ON users(LOWER(username));');
+        } catch (err) {
+          console.warn('[DB] Could not create case-insensitive username index:', err.message);
+        }
       }
     })();
   }

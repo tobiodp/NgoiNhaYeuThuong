@@ -1061,4 +1061,62 @@ describe('Ngôi nhà yêu thương N-layer integration tests', () => {
 
     await Promise.all([adminStream.close(), studentStream.close(), anonStream.close()]);
   });
+
+  it('rejects case-insensitive duplicate usernames and concurrent duplicate registrations with 409', async () => {
+    const first = await authService.registerStudent({
+      username: 'dup_user_case',
+      nickname: 'Bạn Trùng',
+      password: 'StudentPassword@2026'
+    });
+    assert.equal(first.username, 'dup_user_case');
+
+    // Different casing must collide with existing student username
+    await assert.rejects(
+      () => authService.registerStudent({
+        username: 'Dup_User_Case',
+        nickname: 'Khác',
+        password: 'StudentPassword@2026'
+      }),
+      (err) => err.statusCode === 409 && /Tên đăng nhập đã tồn tại/.test(err.message)
+    );
+
+    // Different casing must also collide with existing staff username
+    await assert.rejects(
+      () => authService.registerStudent({
+        username: 'ADMIN_TEST',
+        password: 'StudentPassword@2026'
+      }),
+      (err) => err.statusCode === 409
+    );
+
+    // End-to-end HTTP admin staff creation also rejects case-insensitive duplicate with 409
+    const adminRes = await sharedAdminClient.request('/api/admin/users', {
+      method: 'POST',
+      body: JSON.stringify({
+        username: 'Admin_Test',
+        password: 'AnotherPassword@2026',
+        role: 'responder'
+      })
+    });
+    assert.equal(adminRes.status, 409);
+    assert.match(adminRes.json.error, /Tên đăng nhập đã tồn tại/);
+
+    // Case-insensitive login works cleanly
+    const caseLogin = await authService.authenticate({
+      username: 'DUP_USER_CASE',
+      password: 'StudentPassword@2026'
+    });
+    assert.equal(caseLogin.username, 'dup_user_case');
+
+    // Concurrent double registration yields one success and one 409 Conflict (never 500)
+    const outcomes = await Promise.allSettled([
+      authService.registerStudent({ username: 'race_user_01', password: 'StudentPassword@2026' }),
+      authService.registerStudent({ username: 'RACE_USER_01', password: 'StudentPassword@2026' })
+    ]);
+    const fulfilled = outcomes.filter((o) => o.status === 'fulfilled');
+    const rejected = outcomes.filter((o) => o.status === 'rejected');
+    assert.equal(fulfilled.length, 1);
+    assert.equal(rejected.length, 1);
+    assert.equal(rejected[0].reason.statusCode, 409);
+  });
 });

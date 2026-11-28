@@ -4,7 +4,7 @@ import { ASSIGNABLE_ROLES, STAFF_ROLES } from '../constants/index.js';
 export const userRepository = {
   findByUsername(username) {
     return db.get(
-      'SELECT id, username, nickname, password_hash, role, active, created_at FROM users WHERE username = ?',
+      'SELECT id, username, nickname, password_hash, role, active, created_at FROM users WHERE LOWER(username) = LOWER(?)',
       [username]
     );
   },
