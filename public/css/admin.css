@@ -36,6 +36,22 @@
   --bubble-other-border: #e5e7eb;
   --bubble-other-text: #111827;
 
+  --chat-canvas-bg: #f7f9fc;
+  --chat-canvas-dot: rgba(82, 119, 184, 0.08);
+  --chat-me-bg: linear-gradient(135deg, #e7f0fe 0%, #dce8fd 100%);
+  --chat-me-border: #c5dafc;
+  --chat-me-text: #1e2f4d;
+  --chat-me-time: rgba(30, 47, 77, 0.56);
+  --chat-other-bg: #ffffff;
+  --chat-other-border: rgba(30, 47, 77, 0.08);
+  --chat-other-text: #1f2937;
+  --chat-accent: #5277b8;
+  --chat-accent-hover: #4265a3;
+  --chat-accent-soft: #edf3fe;
+  --chat-accent-border: #c7d9f8;
+  --chat-avatar-bg: #e8f0fe;
+  --chat-avatar-text: #3b5e9c;
+
   --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.04);
   --shadow-card: 0 1px 3px rgba(17, 24, 39, 0.06), 0 1px 2px rgba(17, 24, 39, 0.04);
   --shadow-elevated: 0 10px 25px rgba(17, 24, 39, 0.08);
@@ -572,9 +588,9 @@
 
 .admin-contact-strip {
   padding: 7px 18px;
-  background: #f0fdfa;
-  border-bottom: 1px solid #ccfbf1;
-  color: #0f766e;
+  background: var(--chat-accent-soft);
+  border-bottom: 1px solid var(--chat-accent-border);
+  color: var(--chat-accent);
   font-size: 12.5px;
   font-weight: 600;
   flex-shrink: 0;
@@ -630,13 +646,15 @@
 }
 
 .admin-body .msg-row.is-me .msg-initial-tag {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  background: rgba(255, 255, 255, 0.65);
+  border-color: var(--chat-me-border);
+  color: var(--chat-me-text);
 }
 
 .admin-body .msg-row.is-other .msg-initial-tag {
-  background: #f0fdfa;
-  color: #0f766e;
+  background: var(--chat-accent-soft);
+  border-color: var(--chat-accent-border);
+  color: var(--chat-accent);
 }
 
 /* Sleek Docked Composer */
@@ -679,7 +697,7 @@
 }
 
 .admin-body .composer-tab-public.is-active {
-  background: #0f766e;
+  background: var(--chat-accent);
   color: #ffffff;
 }
 
@@ -704,9 +722,9 @@
 }
 
 .admin-body button.quick-reply-trigger:hover {
-  background: #f0fdfa;
-  border-color: #99f6e4;
-  color: #0f766e;
+  background: var(--chat-accent-soft);
+  border-color: var(--chat-accent-border);
+  color: var(--chat-accent);
   box-shadow: none;
 }
 
@@ -744,7 +762,7 @@
 .admin-body button.quick-reply-item strong {
   font-size: 12px;
   font-weight: 700;
-  color: #0f766e;
+  color: var(--chat-accent);
 }
 
 .admin-body button.quick-reply-item span {
@@ -757,7 +775,7 @@
 }
 
 .admin-body button.quick-reply-item:hover {
-  background: #f0fdfa;
+  background: var(--chat-accent-soft);
   color: #0f172a;
   box-shadow: none;
 }
@@ -780,8 +798,8 @@
 
 .admin-body .chat-dock-box:focus-within {
   background: #ffffff;
-  border-color: #0f766e;
-  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  border-color: var(--chat-accent);
+  box-shadow: 0 0 0 3px rgba(82, 119, 184, 0.14);
 }
 
 .admin-body .composer-box.is-internal-mode .chat-dock-box:focus-within {
@@ -819,16 +837,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  background: var(--chat-accent);
   color: #ffffff;
   border: 0;
-  box-shadow: 0 2px 8px rgba(15, 118, 110, 0.28);
+  box-shadow: 0 2px 8px rgba(82, 119, 184, 0.24);
 }
 
 .admin-body button.chat-send-btn:hover {
-  background: linear-gradient(135deg, #0d6962 0%, #0f766e 100%);
+  background: var(--chat-accent-hover);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.34);
+  box-shadow: 0 4px 12px rgba(82, 119, 184, 0.3);
 }
 
 .admin-body button.chat-send-btn.is-internal-send {
@@ -1106,9 +1124,9 @@ button.sound-toggle-btn,
 }
 
 .admin-body button.sound-test-btn {
-  background: #f0fdfa;
-  border-color: #99f6e4;
-  color: #0f766e;
+  background: var(--chat-accent-soft);
+  border-color: var(--chat-accent-border);
+  color: var(--chat-accent);
 }
 
 button.sound-toggle-btn:hover,
@@ -1120,8 +1138,8 @@ button.sound-toggle-btn:hover,
 }
 
 .admin-body button.sound-test-btn:hover {
-  background: #ccfbf1;
-  color: #0f766e;
+  background: var(--chat-avatar-bg);
+  color: var(--chat-avatar-text);
 }
 
 button.sound-toggle-btn.is-muted {
@@ -1137,7 +1155,7 @@ button.sound-toggle-btn.is-muted {
 }
 
 .admin-body button.timeline-scroll-bottom:hover {
-  background: #f0fdfa;
-  color: #0f766e;
-  border-color: #99f6e4;
+  background: var(--chat-accent-soft);
+  color: var(--chat-accent);
+  border-color: var(--chat-accent-border);
 }
