@@ -1,0 +1,13 @@
+<section class="urgent-banner" aria-label="Hỗ trợ khẩn cấp">
+  <h3 class="heading-with-icon">
+    <svg class="ic ic-danger"><use href="#ic-alert"></use></svg>
+    <span>Nếu em đang gặp nguy hiểm ngay lúc này</span>
+  </h3>
+  <p>
+    Hãy đến nơi an toàn và nói ngay với người lớn đáng tin cậy. Tại Việt Nam, em có thể gọi miễn phí:
+    <% hotlines.forEach((h, idx) => { %>
+      <strong><%= h.number %></strong> (<%= h.name %>)<%= idx < hotlines.length - 1 ? ' · ' : '.' %>
+    <% }) %>
+    Đừng chờ phản hồi từ hộp thư này.
+  </p>
+</section>

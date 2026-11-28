@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="vi" data-mood="calm">
+<%- include('../partials/head') %>
+<body>
+  <%- include('../partials/icons-sprite') %>
+  <%- include('../partials/ambient-scene') %>
+  <%- include('../partials/header') %>
+  <%- include('../partials/mood-widget') %>
+  <main class="container">
+    <%- body %>
+    <%- include('../partials/urgent-banner') %>
+  </main>
+  <%- include('../partials/footer') %>
+  <%- include('../partials/quick-exit') %>
+  <script type="module" src="/js/quick-exit.js"></script>
+  <script type="module" src="/js/mood-theme.js"></script>
+  <script type="module" src="/js/ambient-bg.js"></script>
+  <script type="module" src="/js/student-notifications.js"></script>
+  <script type="module" src="/js/custom-select.js"></script>
+  <% if (typeof pageScript !== 'undefined' && pageScript) { %>
+    <script type="module" src="<%= pageScript %>"></script>
+  <% } %>
+</body>
+</html>

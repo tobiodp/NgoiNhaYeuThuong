@@ -1,0 +1,202 @@
+<section class="hero hero-compact">
+  <span class="tag">
+    <svg class="ic ic-sm"><use href="#ic-headphones"></use></svg>
+    <span>GÓC TỰ XOA DỊU</span>
+  </span>
+  <h1>Chậm lại một nhịp,<br><em>nghe Lo-fi và thả nhẹ lòng mình.</em></h1>
+  <p>Mọi thứ ở trang này chỉ chạy trực tiếp trên trình duyệt của em, hoàn toàn không lưu lên máy chủ.</p>
+  <div class="cute-sticker-row" aria-hidden="true">
+    <span class="sticker-pill">
+      <svg viewBox="0 0 40 40" class="mini-sticker-svg">
+        <circle cx="20" cy="21" r="13" fill="#f7f9fc" stroke="#2c4a7c" stroke-width="2.2" />
+        <path d="M11 17 L14 9 L19 14 M29 17 L26 9 L21 14" fill="#f7f9fc" stroke="#2c4a7c" stroke-width="2" stroke-linejoin="round" />
+        <path d="M6 21 A14 14 0 0 1 34 21" fill="none" stroke="#4f6ef7" stroke-width="2.6" stroke-linecap="round" />
+        <rect x="4" y="18" width="4" height="8" rx="2" fill="#4f6ef7" />
+        <rect x="32" y="18" width="4" height="8" rx="2" fill="#4f6ef7" />
+        <circle cx="16" cy="21" r="1.5" fill="#181c24" />
+        <circle cx="24" cy="21" r="1.5" fill="#181c24" />
+        <path d="M18 24 Q20 26 22 24" fill="none" stroke="#181c24" stroke-width="1.6" stroke-linecap="round" />
+      </svg>
+      <span>Không gian Lo-fi</span>
+    </span>
+    <span class="sticker-pill">
+      <svg class="ic ic-xs"><use href="#ic-wind"></use></svg>
+      <span>Nhịp thở chậm</span>
+    </span>
+    <span class="sticker-pill">
+      <svg class="ic ic-xs"><use href="#ic-heart"></use></svg>
+      <span>Yên tĩnh riêng tư</span>
+    </span>
+  </div>
+</section>
+
+<section class="card lofi-card">
+  <div class="lofi-stage">
+    <div class="lofi-stage-left">
+      <svg id="lofiVinyl" viewBox="0 0 80 80" class="vinyl-disc" aria-hidden="true">
+        <circle cx="40" cy="40" r="37" fill="#141923" stroke="#93b4f5" stroke-width="2" />
+        <circle cx="40" cy="40" r="28" fill="none" stroke="#2c374f" stroke-width="1.4" />
+        <circle cx="40" cy="40" r="20" fill="none" stroke="#2c374f" stroke-width="1.4" />
+        <circle cx="40" cy="40" r="13" fill="#4f6ef7" />
+        <circle cx="40" cy="40" r="4" fill="#141923" />
+      </svg>
+      <div>
+        <h2 class="heading-with-icon">
+          <svg class="ic"><use href="#ic-headphones"></use></svg>
+          <span>Trạm nhạc Lo-fi &amp; Âm thanh dịu êm</span>
+        </h2>
+        <p id="lofiNowPlaying" class="muted">Đang chuẩn bị không gian âm thanh dịu nhẹ...</p>
+        <p id="lofiAutoplayHint" class="muted hidden"></p>
+      </div>
+    </div>
+    <div class="row-actions">
+      <div id="lofiEq" class="eq-bars" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <button type="button" id="lofiToggleBtn">
+        <svg class="ic ic-sm"><use href="#ic-play"></use></svg>
+        <span>Phát nhạc Lo-fi</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="lofiTrackGrid" class="track-grid">
+    <% lofiTracks.forEach((track, idx) => { %>
+      <button
+        type="button"
+        class="track-btn <%= idx === 0 ? 'is-selected' : '' %>"
+        data-track-id="<%= track.id %>"
+        data-track-title="<%= track.title %>"
+      >
+        <span class="track-icon"><%= track.icon %></span>
+        <span class="track-info">
+          <strong><%= track.title %></strong>
+          <small><%= track.subtitle %></small>
+        </span>
+      </button>
+    <% }) %>
+  </div>
+
+  <div class="lofi-controls">
+    <div class="slider-row">
+      <label for="lofiVolume">Âm lượng nhạc (<span id="lofiVolumeLabel">60%</span>)</label>
+      <input id="lofiVolume" type="range" min="0" max="100" value="60">
+    </div>
+    <div class="slider-row">
+      <label for="rainVolume">Trộn tiếng mưa rơi (<span id="rainVolumeLabel">35%</span>)</label>
+      <input id="rainVolume" type="range" min="0" max="100" value="35">
+    </div>
+    <div class="slider-row">
+      <label for="sleepTimer">Hẹn giờ tắt <span id="sleepCountdown" class="muted"></span></label>
+      <select id="sleepTimer">
+        <% sleepTimers.forEach((opt) => { %>
+          <option value="<%= opt.minutes %>"><%= opt.label %></option>
+        <% }) %>
+      </select>
+    </div>
+  </div>
+
+  <div class="local-audio-box">
+    <label for="localAudioInput">Hoặc mở bài nhạc Lo-fi có sẵn trên máy của em (chỉ phát tại máy, không tải lên server):</label>
+    <input id="localAudioInput" type="file" accept="audio/*">
+    <audio id="localAudioPlayer" controls class="hidden"></audio>
+  </div>
+</section>
+
+<section class="card podcast-card" id="podcastSection">
+  <div class="podcast-head">
+    <div>
+      <h2 class="heading-with-icon">
+        <svg class="ic ic-brand"><use href="#ic-mic"></use></svg>
+        <span>Podcast chữa lành · <%= podcastChannel.name %></span>
+      </h2>
+      <p class="muted">Giọng đọc ấm áp từ <%= podcastChannel.name %> — chọn một tập bên dưới để mở trình phát gọn nhẹ.</p>
+    </div>
+    <span class="podcast-channel-badge">
+      <svg class="ic ic-xs"><use href="#ic-headphones"></use></svg>
+      <span>Nguồn: <%= podcastChannel.name %></span>
+    </span>
+  </div>
+
+  <div id="podcastPlayerStage" class="podcast-player-stage hidden">
+    <div class="podcast-mini-frame">
+      <iframe
+        id="podcastIframe"
+        title="Trình phát <%= podcastChannel.name %>"
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowfullscreen
+      ></iframe>
+    </div>
+    <div class="podcast-now-meta">
+      <span class="podcast-now-badge" id="podcastNowTag">Đang phát</span>
+      <h3 id="podcastNowTitle"></h3>
+      <p id="podcastNowSub" class="muted"></p>
+      <div class="row-actions">
+        <button type="button" id="podcastCloseBtn" class="btn-secondary btn-sm">
+          <svg class="ic ic-xs"><use href="#ic-x"></use></svg>
+          <span>Đóng trình phát</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="podcastGrid" class="podcast-grid">
+    <% podcastEpisodes.forEach((ep) => { %>
+      <button
+        type="button"
+        class="podcast-ep-btn"
+        data-video-id="<%= ep.videoId %>"
+        data-title="<%= ep.title %>"
+        data-subtitle="<%= ep.subtitle %>"
+        data-tag="<%= ep.tag %>"
+      >
+        <span class="podcast-play-dot" aria-hidden="true">
+          <svg class="ic ic-xs"><use href="#ic-play"></use></svg>
+        </span>
+        <span class="podcast-ep-info">
+          <strong><%= ep.title %></strong>
+          <small><%= ep.subtitle %></small>
+        </span>
+        <span class="podcast-tag"><%= ep.tag %></span>
+      </button>
+    <% }) %>
+  </div>
+</section>
+
+<div class="grid-two">
+  <section class="card relax-card">
+    <h2 class="heading-with-icon">
+      <svg class="ic ic-brand"><use href="#ic-wind"></use></svg>
+      <span>Bài tập hít thở 4 – 7 – 8</span>
+    </h2>
+    <p class="muted">Hít vào bằng mũi 4 giây · Giữ hơi 7 giây · Thở ra chậm 8 giây.</p>
+    <div class="breath-stage">
+      <div class="breath-halo">
+        <div id="breathCircle" class="breath-circle">
+          <span id="breathText">Sẵn sàng</span>
+        </div>
+      </div>
+    </div>
+    <div class="row-actions center">
+      <button type="button" id="breathToggleBtn">Bắt đầu hít thở</button>
+    </div>
+  </section>
+
+  <section class="card relax-card">
+    <h2 class="heading-with-icon">
+      <svg class="ic ic-brand"><use href="#ic-feather"></use></svg>
+      <span>Chiếc hộp xả stress tự hủy</span>
+    </h2>
+    <p class="muted">Viết hết những điều làm em bực bội hay ấm ức rồi bấm "Thả trôi" — chữ sẽ tan biến và không gửi đi đâu cả.</p>
+    <textarea id="ventInput" rows="6" placeholder="Viết ra mọi điều đang làm em nặng lòng..."></textarea>
+    <div class="row-actions">
+      <button type="button" id="ventReleaseBtn" class="btn-secondary">
+        <svg class="ic ic-sm"><use href="#ic-wind"></use></svg>
+        <span>Thả trôi &amp; xóa tan</span>
+      </button>
+      <span id="ventStatus" class="muted" role="status"></span>
+    </div>
+  </section>
+</div>

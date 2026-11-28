@@ -1,0 +1,68 @@
+<header class="site-header">
+  <a href="<%= pageRoutes.HOME %>" class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg class="ic ic-lg"><use href="#ic-home"></use></svg>
+    </span>
+    <span>
+      <b><%= siteMeta.BRAND_NAME %></b>
+      <small><%= siteMeta.FOUNDERS %></small>
+    </span>
+  </a>
+  <nav class="main-nav" aria-label="Điều hướng chính">
+    <a href="<%= pageRoutes.HOME %>" class="nav-link <%= activeRoute === pageRoutes.HOME ? 'is-active' : '' %>">
+      <svg class="ic ic-sm"><use href="#ic-mail"></use></svg>
+      <span>Hộp thư</span>
+    </a>
+    <a href="<%= pageRoutes.ASSESSMENT %>" class="nav-link <%= activeRoute === pageRoutes.ASSESSMENT ? 'is-active' : '' %>">
+      <svg class="ic ic-sm"><use href="#ic-clipboard"></use></svg>
+      <span>Đánh giá</span>
+    </a>
+    <a href="<%= pageRoutes.DIARY %>" class="nav-link <%= activeRoute === pageRoutes.DIARY ? 'is-active' : '' %>">
+      <svg class="ic ic-sm"><use href="#ic-book"></use></svg>
+      <span>Nhật ký</span>
+    </a>
+    <a href="<%= pageRoutes.AI_CHAT %>" class="nav-link <%= activeRoute === pageRoutes.AI_CHAT ? 'is-active' : '' %>">
+      <svg class="ic ic-sm"><use href="#ic-sparkles"></use></svg>
+      <span>Tâm sự AI</span>
+    </a>
+    <a href="<%= pageRoutes.RELAX %>" class="nav-link <%= activeRoute === pageRoutes.RELAX ? 'is-active' : '' %>">
+      <svg class="ic ic-sm"><use href="#ic-headphones"></use></svg>
+      <span>Thư giãn</span>
+    </a>
+    <div class="notif-wrap">
+      <button
+        type="button"
+        id="studentHeaderBell"
+        class="notif-bell-btn"
+        data-is-student="<%= currentUser && currentUser.role === roles.STUDENT ? 'true' : 'false' %>"
+        data-home-route="<%= pageRoutes.HOME %>"
+        data-student-route="<%= pageRoutes.STUDENT %>"
+        aria-label="Thông báo phản hồi từ Thầy/Cô"
+      >
+        <svg class="ic bell-svg"><use href="#ic-bell"></use></svg>
+        <span id="studentBellCount" class="notif-badge hidden">0</span>
+      </button>
+      <div id="studentNotifPopover" class="notif-popover hidden" role="dialog" aria-label="Thông báo hộp thư">
+        <div class="notif-popover-head">Thông báo hộp thư</div>
+        <div id="studentNotifList" class="notif-list"></div>
+      </div>
+    </div>
+    <%
+      const isStudentUser = Boolean(currentUser && currentUser.role === roles.STUDENT);
+      const isStaffUser = Boolean(currentUser && Array.isArray(staffRoles) && staffRoles.includes(currentUser.role));
+      const accountHref = isStaffUser ? pageRoutes.ADMIN : (isStudentUser ? pageRoutes.STUDENT : pageRoutes.LOGIN);
+      const accountLabel = isStaffUser
+        ? currentUser.username
+        : (isStudentUser ? (currentUser.nickname || currentUser.username) : 'Đăng nhập');
+      const isAccountActive = activeRoute === pageRoutes.LOGIN || activeRoute === pageRoutes.STUDENT;
+    %>
+    <a
+      href="<%= accountHref %>"
+      id="studentNavLink"
+      class="nav-link nav-account <%= isAccountActive ? 'is-active' : '' %>"
+    >
+      <svg class="ic ic-sm"><use href="#ic-user"></use></svg>
+      <span><%= accountLabel %></span>
+    </a>
+  </nav>
+</header>

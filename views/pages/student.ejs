@@ -1,0 +1,66 @@
+<section class="hero hero-compact">
+  <span class="tag">
+    <svg class="ic ic-sm"><use href="#ic-user"></use></svg>
+    <span>TÀI KHOẢN HỌC SINH</span>
+  </span>
+  <h1>Hộp thư <em>riêng của em</em></h1>
+  <p>Lưu lại toàn bộ chia sẻ, theo dõi phản hồi và trao đổi nhiều lượt cùng thầy cô.</p>
+</section>
+
+<section class="card" id="studentDashboard">
+  <div class="dash-head">
+    <div>
+      <h2>Danh sách chia sẻ của em</h2>
+      <p id="studentWho" class="muted"></p>
+    </div>
+    <div class="row-actions">
+      <a href="<%= pageRoutes.HOME %>" class="btn-link">
+        <svg class="ic ic-sm"><use href="#ic-mail"></use></svg>
+        <span>Viết chia sẻ mới</span>
+      </a>
+      <button type="button" id="studentRefreshBtn" class="btn-secondary">
+        <svg class="ic ic-sm"><use href="#ic-refresh"></use></svg>
+        <span>Làm mới</span>
+      </button>
+      <button type="button" id="studentLogoutBtn" class="btn-secondary">
+        <svg class="ic ic-sm"><use href="#ic-logout"></use></svg>
+        <span>Đăng xuất</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="studentInboxGrid" class="student-inbox-grid">
+    <div id="studentLettersList" class="letter-list"></div>
+
+    <div id="studentDetailPanel" class="detail-panel hidden">
+      <div class="thread-head">
+        <div>
+          <h3 id="studentDetailTitle"></h3>
+          <p id="studentDetailMeta" class="muted"></p>
+        </div>
+        <div class="row-actions">
+          <button type="button" id="studentCloseDetailBtn" class="btn-secondary">
+            <svg class="ic ic-xs"><use href="#ic-x"></use></svg>
+            <span>Thu gọn</span>
+          </button>
+          <button type="button" id="studentDeleteBtn" class="btn-danger">
+            <svg class="ic ic-xs"><use href="#ic-trash"></use></svg>
+            <span>Xóa bài viết</span>
+          </button>
+        </div>
+      </div>
+      <div id="studentDetailBody" class="detail-body hidden"></div>
+      <div id="studentDetailMessages" class="message-timeline"></div>
+
+      <form id="studentReplyForm">
+        <label for="studentReplyInput">Nhắn tiếp với Thầy/Cô</label>
+        <textarea id="studentReplyInput" name="message" rows="3" required placeholder="Nhập phản hồi của em..."></textarea>
+        <button type="submit">
+          <svg class="ic ic-sm"><use href="#ic-send"></use></svg>
+          <span>Gửi phản hồi</span>
+        </button>
+        <p id="studentReplyStatus" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,114 @@
+<section class="card admin-workspace-card" id="dashboard">
+  <div class="admin-toolbar">
+    <div class="workspace-tabs" role="tablist" aria-label="Phân khu làm việc">
+      <button type="button" id="tabInboxBtn" class="tab-btn is-active" data-workspace-tab="inbox">Hộp thư</button>
+      <button type="button" id="tabStatsBtn" class="tab-btn hidden" data-workspace-tab="stats">Thống kê</button>
+      <button type="button" id="tabStaffBtn" class="tab-btn hidden" data-workspace-tab="staff">Nhân sự</button>
+    </div>
+
+    <div class="admin-user-actions">
+      <span id="who" class="user-role-pill"></span>
+      <button type="button" class="btn-secondary btn-sm" id="logoutBtn">Đăng xuất</button>
+    </div>
+  </div>
+
+  <!-- VIEW 1: 3-Pane Mail + Messenger Inbox -->
+  <div id="viewInbox" class="mail-shell">
+    <aside id="folderNav" class="folder-nav" aria-label="Thư mục hộp thư">
+      <% const cleanFolderNames = {
+        all: 'Tất cả thư',
+        unread: 'Chưa đọc',
+        urgent: 'Khẩn cấp',
+        unassigned: 'Chưa ai nhận',
+        mine: 'Của tôi',
+        reviewing: 'Đang xử lý',
+        closed: 'Đã đóng'
+      }; %>
+      <% folders.forEach((f, idx) => { %>
+        <button
+          type="button"
+          class="folder-btn <%= idx === 0 ? 'is-active' : '' %>"
+          data-folder="<%= f.id %>"
+        >
+          <span class="folder-label"><%= cleanFolderNames[f.id] || f.label %></span>
+          <span class="folder-count" data-folder-count="<%= f.id %>">0</span>
+        </button>
+      <% }) %>
+    </aside>
+
+    <section class="thread-pane" aria-label="Danh sách thư">
+      <div class="thread-toolbar">
+        <input id="searchInput" type="search" placeholder="Tìm mã thư hoặc chủ đề...">
+        <div class="thread-toolbar-row">
+          <select id="filterCategory" aria-label="Lọc theo chủ đề">
+            <option value="">Tất cả chủ đề</option>
+            <% categories.forEach((cat) => { %>
+              <option value="<%= cat %>"><%= cat %></option>
+            <% }) %>
+          </select>
+          <button type="button" class="btn-secondary btn-sm" id="refreshBtn">Làm mới</button>
+        </div>
+      </div>
+      <div id="letters" class="thread-list"></div>
+    </section>
+
+    <section id="detail" class="chat-pane">
+      <div class="chat-pane-empty">
+        <div>
+          <h3>Chọn một lá thư để xem chi tiết</h3>
+          <p class="muted">Các thư có chấm xanh dương là thư mới hoặc có phản hồi chưa đọc.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VIEW 2: Anonymous Statistics -->
+  <div id="viewStats" class="hidden">
+    <div id="statsGrid" class="stats-grid"></div>
+    <div id="statsCharts" class="charts-grid"></div>
+  </div>
+
+  <!-- VIEW 3: Staff Management (Admin only) -->
+  <div id="viewStaff" class="hidden">
+    <div class="staff-layout">
+      <div class="staff-table-card">
+        <h3>Danh sách tài khoản phụ trách</h3>
+        <table class="staff-table">
+          <thead>
+            <tr>
+              <th>Tài khoản</th>
+              <th>Vai trò</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="staffTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="chart-card">
+        <h3>Thêm tài khoản mới</h3>
+        <form id="createStaffForm">
+          <div class="form-group">
+            <label for="newStaffUser">Tên đăng nhập (<%= limits.USERNAME_MIN %>–<%= limits.USERNAME_MAX %> ký tự)</label>
+            <input id="newStaffUser" name="username" minlength="<%= limits.USERNAME_MIN %>" maxlength="<%= limits.USERNAME_MAX %>" required placeholder="ví dụ: co_linh">
+          </div>
+          <div class="form-group">
+            <label for="newStaffPass">Mật khẩu (tối thiểu <%= limits.STAFF_PASSWORD_MIN %> ký tự)</label>
+            <input id="newStaffPass" name="password" type="password" minlength="<%= limits.STAFF_PASSWORD_MIN %>" required>
+          </div>
+          <div class="form-group">
+            <label for="newStaffRole">Vai trò</label>
+            <select id="newStaffRole" name="role">
+              <% staffRoles.forEach((r) => { %>
+                <option value="<%= r %>"><%= roleLabels[r] || r %></option>
+              <% }) %>
+            </select>
+          </div>
+          <button type="submit" class="btn-full">Tạo tài khoản</button>
+          <p id="createStaffStatus" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>

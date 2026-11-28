@@ -1,0 +1,236 @@
+<section class="hero hero-compact">
+  <span class="tag">
+    <svg class="ic ic-sm"><use href="#ic-book"></use></svg>
+    <span>NHẬT KÝ CÁ NHÂN RIÊNG TƯ</span>
+  </span>
+  <h1>Cuốn sổ tay nhỏ <em>của riêng em.</em></h1>
+  <p>
+    <% if (currentUser && currentUser.role === roles.STUDENT) { %>
+      Mọi trang nhật ký của <strong><%= currentUser.nickname || currentUser.username %></strong> được mã hóa <strong>AES-256</strong> — chỉ mình em đọc được, ngay cả Thầy/Cô cũng không thể xem nếu em chưa bấm nút chia sẻ.
+    <% } else { %>
+      Em có thể viết ngay và lưu riêng trên trình duyệt máy này, hoặc <a href="<%= pageRoutes.LOGIN %>">đăng nhập tài khoản học sinh</a> để mã hóa &amp; đồng bộ an toàn trên nhiều thiết bị.
+    <% } %>
+  </p>
+</section>
+
+<section
+  id="diaryWorkspace"
+  class="diary-layout"
+  data-is-student="<%= currentUser && currentUser.role === roles.STUDENT ? 'true' : 'false' %>"
+>
+  <div class="card notebook-card" id="notebookCard" data-paper="cream">
+    <div class="notebook-spine" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div id="diarySparkles" class="diary-sparkles" aria-hidden="true"></div>
+
+    <form id="diaryForm" class="diary-form">
+      <div class="notebook-head">
+        <h2 id="diaryFormHeading" class="heading-with-icon">
+          <svg class="ic ic-brand"><use href="#ic-feather"></use></svg>
+          <span>Viết trang mới</span>
+        </h2>
+        <div class="notebook-head-tools">
+          <input type="date" id="diaryDate" name="entryDate" class="diary-date-input" aria-label="Ngày viết" required>
+          <button type="button" id="diaryResetBtn" class="btn-secondary btn-sm hidden">+ Trang mới</button>
+        </div>
+      </div>
+
+      <div id="diaryPromptBanner" class="diary-prompt-bar">
+        <p class="diary-prompt-text inline-ic">
+          <svg class="ic ic-sm ic-brand"><use href="#ic-sparkles"></use></svg>
+          <span><strong>Gợi ý:</strong> <span id="diaryPromptSpan"><%= diaryPrompts[0] %></span></span>
+        </p>
+        <button
+          type="button"
+          id="diaryInspireBtn"
+          class="btn-secondary btn-sm diary-inspire-btn"
+          data-prompts="<%= JSON.stringify(diaryPrompts) %>"
+        >
+          <svg class="ic ic-xs"><use href="#ic-refresh"></use></svg>
+          <span>Đổi gợi ý</span>
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label>Mẫu giấy sổ tay</label>
+        <div class="paper-picker" id="paperPicker">
+          <% paperThemes.forEach((paper, idx) => { %>
+            <label class="paper-chip">
+              <input type="radio" name="paperTheme" value="<%= paper.id %>" <%= idx === 0 ? 'checked' : '' %>>
+              <span><%= paper.icon %> <%= paper.name %></span>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Cảm xúc trang viết</label>
+        <div class="pill-group" id="diaryMoodGroup">
+          <% moodOptions.forEach((m, idx) => { %>
+            <label class="pill-option pill-sm">
+              <input type="radio" name="mood" value="<%= m.value %>" <%= idx === 0 ? 'checked' : '' %>>
+              <span><%= m.icon %> <%= m.label %></span>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Sticker trang trí (chọn tối đa <%= diaryLimits.MAX_STICKERS %>)</label>
+        <div class="sticker-shelf" id="stickerShelf">
+          <% diaryStickers.forEach((sticker) => { %>
+            <button type="button" class="sticker-btn" data-sticker="<%= sticker %>" aria-pressed="false"><%= sticker %></button>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="diaryTitle">Tiêu đề (không bắt buộc)</label>
+        <input
+          type="text"
+          id="diaryTitle"
+          name="title"
+          maxlength="<%= diaryLimits.TITLE_MAX %>"
+          placeholder="Để trống sẽ tự lấy ngày viết làm tiêu đề"
+        >
+      </div>
+
+      <div class="form-group">
+        <div class="field-head">
+          <label for="diaryBody">Điều em muốn viết cho chính mình</label>
+          <span id="diaryCharCount" class="char-counter">0 / <%= diaryLimits.BODY_MAX.toLocaleString('vi-VN') %></span>
+        </div>
+        <textarea
+          id="diaryBody"
+          name="body"
+          rows="8"
+          minlength="<%= diaryLimits.BODY_MIN %>"
+          maxlength="<%= diaryLimits.BODY_MAX %>"
+          required
+          placeholder="Không cần viết văn hay hay đúng chính tả — cứ viết thật lòng những gì đang ở trong đầu em..."
+        ></textarea>
+      </div>
+
+      <div class="form-group gratitude-box">
+        <label for="diaryGratitude" class="inline-ic">
+          <svg class="ic ic-xs ic-brand"><use href="#ic-heart"></use></svg>
+          <span>Một điều nhỏ làm em thấy ổn hôm nay (không bắt buộc)</span>
+        </label>
+        <input
+          type="text"
+          id="diaryGratitude"
+          name="gratitude"
+          maxlength="<%= diaryLimits.GRATITUDE_MAX %>"
+          placeholder="Ví dụ: Cơn gió mát lúc tan học, một lời hỏi thăm nhỏ..."
+        >
+      </div>
+
+      <div class="row-actions">
+        <button type="submit" id="diarySaveBtn">
+          <svg class="ic ic-sm"><use href="#ic-check"></use></svg>
+          <span>Lưu trang nhật ký</span>
+        </button>
+        <span id="diaryStatus" role="status"></span>
+      </div>
+    </form>
+
+    <div id="diaryMamReply" class="mam-whisper hidden" aria-live="polite">
+      <svg class="ic ic-brand mam-whisper-icon"><use href="#ic-heart"></use></svg>
+      <p id="diaryMamText"></p>
+    </div>
+  </div>
+
+  <aside class="diary-sidebar">
+    <div class="card diary-stats-card">
+      <div class="dash-head">
+        <h3 class="heading-with-icon">
+          <svg class="ic ic-sm ic-brand"><use href="#ic-chart"></use></svg>
+          <span>Nhịp cảm xúc của em</span>
+        </h3>
+        <% if (!(currentUser && currentUser.role === roles.STUDENT)) { %>
+          <button type="button" id="guestDiaryClearBtn" class="btn-secondary btn-sm">
+            <svg class="ic ic-xs"><use href="#ic-trash"></use></svg>
+            <span>Xóa bản máy này</span>
+          </button>
+        <% } %>
+      </div>
+
+      <div class="diary-kpi-row">
+        <div class="diary-kpi">
+          <strong id="diaryTotalCount">0</strong>
+          <span>Trang đã viết</span>
+        </div>
+        <div class="diary-kpi">
+          <strong id="diaryStreakCount">0</strong>
+          <span>Ngày liên tiếp</span>
+        </div>
+      </div>
+
+      <div class="mood-calendar-block">
+        <div class="field-head">
+          <strong id="diaryMonthLabel">Tháng này</strong>
+          <small class="muted">Bấm vào ngày có chấm màu để đọc lại</small>
+        </div>
+        <div id="diaryCalendarGrid" class="diary-calendar-grid"></div>
+      </div>
+    </div>
+
+    <div class="card diary-archive-card">
+      <div class="dash-head">
+        <h3 class="heading-with-icon">
+          <svg class="ic ic-sm ic-brand"><use href="#ic-calendar"></use></svg>
+          <span>Các trang đã lưu</span>
+        </h3>
+      </div>
+
+      <div class="diary-filters">
+        <input type="search" id="diarySearchInput" placeholder="Tìm theo tiêu đề hoặc nội dung...">
+        <select id="diaryMoodFilter" aria-label="Lọc theo cảm xúc">
+          <option value="all">Tất cả cảm xúc</option>
+          <% moodOptions.forEach((m) => { %>
+            <option value="<%= m.value %>"><%= m.icon %> <%= m.label %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div id="diaryEntryList" class="diary-entry-list"></div>
+    </div>
+  </aside>
+</section>
+
+<div id="diaryShareModal" class="diary-modal hidden" role="dialog" aria-modal="true" aria-labelledby="diaryShareTitle">
+  <div class="diary-modal-box card">
+    <div class="dash-head">
+      <h3 id="diaryShareTitle" class="heading-with-icon">
+        <svg class="ic ic-sm ic-brand"><use href="#ic-mail"></use></svg>
+        <span>Chia sẻ trang nhật ký cho Thầy/Cô</span>
+      </h3>
+      <button type="button" id="closeShareModalBtn" class="btn-secondary btn-sm" aria-label="Đóng">
+        <svg class="ic ic-xs"><use href="#ic-x"></use></svg>
+      </button>
+    </div>
+    <p class="muted">Chỉ trang em chọn mới được sao chép gửi sang hộp thư hỗ trợ. Toàn bộ các trang khác vẫn hoàn toàn bí mật.</p>
+    <form id="diaryShareForm">
+      <label for="diaryShareCategory">Chủ đề chia sẻ</label>
+      <select id="diaryShareCategory" name="category">
+        <% categories.forEach((cat) => { %>
+          <option value="<%= cat %>"><%= cat %></option>
+        <% }) %>
+      </select>
+      <label class="check-row">
+        <input type="checkbox" id="diaryShareAnon" name="isAnonymous" checked>
+        <span>Giữ ẩn danh biệt danh khi gửi cho Thầy/Cô</span>
+      </label>
+      <div class="row-actions">
+        <button type="submit">
+          <svg class="ic ic-sm"><use href="#ic-send"></use></svg>
+          <span>Xác nhận chia sẻ</span>
+        </button>
+        <button type="button" id="cancelShareModalBtn" class="btn-secondary">Hủy</button>
+      </div>
+      <p id="diaryShareStatus" role="status"></p>
+    </form>
+  </div>
+</div>

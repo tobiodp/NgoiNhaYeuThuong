@@ -1,0 +1,49 @@
+====================================================================
+   HƯỚNG DẪN NHANH DÀNH CHO THẦY / CÔ (CHỈ BẤM CHUỘT)
+   Dự án: Ngôi Nhà Yêu Thương
+====================================================================
+
+Thầy/Cô không cần biết lập trình và không cần gõ bất kỳ câu lệnh nào.
+Chỉ cần làm đúng 3 bước dưới đây:
+
+--------------------------------------------------------------------
+BƯỚC 1: CÀI NODE.JS (Chỉ làm 1 lần duy nhất nếu máy chưa có)
+--------------------------------------------------------------------
+1. Mở trang web: https://nodejs.org
+2. Bấm nút tải bản "LTS" (ví dụ 20.x hoặc 22.x LTS).
+3. Mở file vừa tải về -> bấm Next -> Next -> Install -> Finish.
+   (Nếu máy đã từng cài Node.js >= 20 thì bỏ qua Bước 1).
+
+--------------------------------------------------------------------
+BƯỚC 2: BẤM ĐÚP CHUỘT ĐỂ CHẠY ỨNG DỤNG
+--------------------------------------------------------------------
+1. Mở thư mục "ngoi_nha_yeu_thuong_backend".
+2. Bấm đúp chuột vào file: CHAY_UNG_DUNG.bat
+3. Ở lần chạy đầu tiên:
+   - Hệ thống sẽ tự tải thư viện (chờ khoảng 15-30 giây, cần có mạng).
+   - Hệ thống sẽ tự tạo khóa bảo mật.
+   - Khi màn hình hỏi tạo tài khoản Admin đầu tiên:
+     + Tên đăng nhập: gõ tên thầy/cô (hoặc bấm Enter chọn "admin").
+     + Mật khẩu: gõ mật khẩu dài ít nhất 14 ký tự
+       (ví dụ mẫu: NgoiNhaYeuThuong@2026) rồi bấm Enter.
+4. Trình duyệt web sẽ tự động mở lên!
+
+* LƯU Ý: KHÔNG bấm nút X đóng cửa sổ màn hình đen trong lúc đang dùng
+  trang web. Khi nào dùng xong hoàn toàn thì mới đóng cửa sổ đen đó.
+
+--------------------------------------------------------------------
+BƯỚC 3: CÁC TRANG SỬ DỤNG TRÊN TRÌNH DUYỆT
+--------------------------------------------------------------------
+- Trang Học sinh gửi thư ẩn danh : http://localhost:3000
+- Trang Bạn Lắng Nghe AI         : http://localhost:3000/ai-chat
+- Trang Tài khoản Học sinh       : http://localhost:3000/student
+- Trang Góc Thư giãn             : http://localhost:3000/relax
+- Trang Thầy/Cô & Quản trị       : http://localhost:3000/admin
+
+Mẹo:
+- Sau khi đăng nhập /admin bằng tài khoản vừa tạo, Thầy/Cô vào mục
+  "Nhân sự" ngay trên trang web để tạo thêm tài khoản cho các Thầy/Cô
+  khác bằng chuột, hoặc dùng file TAO_TAI_KHOAN_ADMIN.bat khi cần.
+- Lần sau muốn mở lại web, Thầy/Cô chỉ cần bấm đúp CHAY_UNG_DUNG.bat
+  là trình duyệt sẽ mở thẳng lên ngay (không cần cài lại nữa).
+====================================================================

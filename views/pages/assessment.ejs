@@ -1,0 +1,149 @@
+<section class="hero hero-compact">
+  <span class="tag">
+    <svg class="ic ic-sm"><use href="#ic-clipboard"></use></svg>
+    <span>SÀNG LỌC SỨC KHỎE TINH THẦN</span>
+  </span>
+  <h1>Lắng nghe tín hiệu bên trong <em>một cách khoa học.</em></h1>
+  <p>
+    Chọn 1 trong 3 thang đo chuẩn quốc tế (<strong>PHQ-9</strong>, <strong>GAD-7</strong>, <strong>DASS-21</strong>) để hiểu rõ hơn trạng thái 1–2 tuần gần đây và nhận gợi ý chăm sóc phù hợp.
+  </p>
+</section>
+
+<div class="notice-warning">
+  <strong class="inline-ic">
+    <svg class="ic ic-sm"><use href="#ic-alert"></use></svg>
+    <span>Lưu ý quan trọng (theo khuyến cáo y khoa):</span>
+  </strong>
+  <%= assessmentDisclaimer %>
+</div>
+
+<section
+  id="assessmentWorkspace"
+  class="card assessment-shell"
+  data-initial-test="<%= initialTestId %>"
+  data-is-student="<%= currentUser && currentUser.role === roles.STUDENT ? 'true' : 'false' %>"
+>
+  <div class="test-tabs" id="testSelectorTabs" role="tablist" aria-label="Chọn bài đánh giá">
+    <% assessmentSummaries.forEach((item) => { %>
+      <button
+        type="button"
+        class="test-tab-btn <%= item.id === initialTestId ? 'is-active' : '' %>"
+        data-test-id="<%= item.id %>"
+      >
+        <span class="test-tab-code"><%= item.code %></span>
+        <span class="test-tab-title"><%= item.title %></span>
+        <small><%= item.questionCount %> câu · <%= item.durationLabel %></small>
+      </button>
+    <% }) %>
+  </div>
+
+  <div class="assessment-progress-wrap">
+    <div class="field-head">
+      <strong id="testActiveTitle">Đang tải bài đánh giá...</strong>
+      <span id="testProgressText" class="badge">0 / 0 câu</span>
+    </div>
+    <p id="testTimeframeText" class="muted"></p>
+    <div class="progress-track" aria-hidden="true">
+      <div id="testProgressFill" class="progress-fill"></div>
+    </div>
+  </div>
+
+  <form id="assessmentForm" class="assessment-questions"></form>
+
+  <div id="assessmentResultCard" class="result-panel hidden" aria-live="polite">
+    <div class="result-top">
+      <div class="score-ring-box">
+        <span class="score-label">Tổng điểm</span>
+        <strong id="resultTotalScore" class="score-number">0</strong>
+        <span id="resultMaxScore" class="score-max">/ 27</span>
+      </div>
+      <div class="result-summary-col">
+        <span id="resultLevelBadge" class="level-pill">Mức độ</span>
+        <h2 id="resultHeading">Kết quả tự sàng lọc</h2>
+        <p id="resultSummaryText"></p>
+      </div>
+    </div>
+
+    <div id="dassBreakdownBox" class="dass-grid hidden"></div>
+
+    <div id="resultCrisisAlert" class="notice-crisis hidden" role="alert">
+      <strong class="inline-ic">
+        <svg class="ic ic-sm ic-danger"><use href="#ic-alert"></use></svg>
+        <span>Lưu ý an toàn ưu tiên dành cho em:</span>
+      </strong>
+      <p>Nếu em đang cảm thấy ngột ngạt, muốn làm đau bản thân hoặc không an toàn, xin đừng giữ một mình. Em có thể gọi miễn phí 24/7:</p>
+      <ul>
+        <% hotlines.forEach((h) => { %>
+          <li><strong><%= h.number %></strong> — <%= h.name %></li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <div class="advice-box">
+      <h3 class="heading-with-icon">
+        <svg class="ic ic-brand"><use href="#ic-heart"></use></svg>
+        <span>Gợi ý chăm sóc bản thân phù hợp với em</span>
+      </h3>
+      <ul id="resultAdviceList"></ul>
+    </div>
+
+    <div class="row-actions">
+      <button type="button" id="toggleShareResultBtn">
+        <svg class="ic ic-sm"><use href="#ic-send"></use></svg>
+        <span>Gửi kết quả ẩn danh cho Thầy/Cô</span>
+      </button>
+      <a href="<%= pageRoutes.AI_CHAT %>" class="btn-secondary">
+        <svg class="ic ic-sm"><use href="#ic-sparkles"></use></svg>
+        <span>Tâm sự cùng Bạn Lắng Nghe AI</span>
+      </a>
+      <a href="<%= pageRoutes.RELAX %>" class="btn-secondary">
+        <svg class="ic ic-sm"><use href="#ic-headphones"></use></svg>
+        <span>Thở 4–7–8 &amp; Nghe Lo-fi</span>
+      </a>
+      <button type="button" id="retakeTestBtn" class="btn-secondary">
+        <svg class="ic ic-sm"><use href="#ic-refresh"></use></svg>
+        <span>Làm lại bài này</span>
+      </button>
+    </div>
+
+    <div id="shareResultPanel" class="escalate-panel hidden">
+      <h3 class="heading-with-icon">
+        <svg class="ic ic-brand"><use href="#ic-mail"></use></svg>
+        <span>Gửi kết quả ẩn danh tới Thầy/Cô phụ trách</span>
+      </h3>
+      <p class="muted">Chỉ khi em bấm xác nhận, bảng điểm và lời nhắn dưới đây mới được mã hóa gửi tới Hộp thư.</p>
+      <form id="shareResultForm">
+        <label for="shareResultNote">Lời nhắn thêm (không bắt buộc)</label>
+        <textarea id="shareResultNote" name="note" rows="2" placeholder="Ví dụ: Em vừa làm bài test thấy khá lo âu, mong Thầy/Cô tư vấn giúp em..."></textarea>
+        <label for="shareResultContact">Thông tin liên hệ an toàn (không bắt buộc)</label>
+        <input id="shareResultContact" name="preferredContact" maxlength="<%= limits.CONTACT_MAX %>" placeholder="Không bắt buộc">
+        <div class="row-actions">
+          <button type="submit">
+            <svg class="ic ic-sm"><use href="#ic-check"></use></svg>
+            <span>Xác nhận gửi Thầy/Cô</span>
+          </button>
+          <span id="shareResultStatus" role="status"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="dash-head">
+    <div>
+      <h2 class="heading-with-icon">
+        <svg class="ic ic-brand"><use href="#ic-chart"></use></svg>
+        <span>Lịch sử tự kiểm tra gần đây</span>
+      </h2>
+      <p class="muted">Lưu riêng tư để em theo dõi sự thay đổi cảm xúc sau 1–2 tuần.</p>
+    </div>
+    <% if (!(currentUser && currentUser.role === roles.STUDENT)) { %>
+      <button type="button" id="clearGuestHistoryBtn" class="btn-secondary btn-sm">
+        <svg class="ic ic-sm"><use href="#ic-trash"></use></svg>
+        <span>Xóa lịch sử máy này</span>
+      </button>
+    <% } %>
+  </div>
+  <div id="assessmentHistoryList" class="letter-list"></div>
+</section>

@@ -1,0 +1,20 @@
+<header class="site-header admin-header">
+  <a href="<%= pageRoutes.ADMIN %>" class="brand admin-brand">
+    <span class="admin-monogram" aria-hidden="true">NT</span>
+    <span>
+      <b><%= siteMeta.BRAND_NAME %></b>
+      <small>Cổng quản trị</small>
+    </span>
+  </a>
+  <nav class="main-nav" aria-label="Điều hướng quản trị">
+    <span id="adminHeaderBell" class="bell-pill hidden" title="Thư có nội dung chưa đọc">
+      <svg class="ic ic-sm bell-svg"><use href="#ic-bell"></use></svg>
+      <span>Chưa đọc</span>
+      <span id="adminBellCount" class="bell-count">0</span>
+    </span>
+    <a href="<%= pageRoutes.HOME %>" class="nav-link admin-nav-exit">
+      <svg class="ic ic-sm"><use href="#ic-home"></use></svg>
+      <span>Trang học sinh</span>
+    </a>
+  </nav>
+</header>

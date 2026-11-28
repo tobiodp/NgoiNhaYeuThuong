@@ -1,0 +1,67 @@
+<section class="hero hero-compact">
+  <span class="tag">
+    <svg class="ic ic-sm"><use href="#ic-lock"></use></svg>
+    <span>ĐĂNG NHẬP HỆ THỐNG</span>
+  </span>
+  <h1>Đăng nhập <em>tài khoản</em></h1>
+  <p>Dùng chung cho học sinh và Thầy/Cô phụ trách. Hệ thống tự động phân quyền và đưa đúng về không gian làm việc của bạn.</p>
+</section>
+
+<section class="card" id="unifiedAuthPanel">
+  <div class="auth-split">
+    <aside class="auth-aside">
+      <h3>Một cổng đăng nhập, đúng vai trò</h3>
+      <ul class="trust-list">
+        <li>
+          <svg class="ic ic-sm ic-brand"><use href="#ic-user"></use></svg>
+          <span><strong>Học sinh:</strong> Dùng biệt danh tự chọn (không cần email hay tên thật) để quản lý hộp thư và nhật ký mã hóa.</span>
+        </li>
+        <li>
+          <svg class="ic ic-sm ic-brand"><use href="#ic-shield"></use></svg>
+          <span><strong>Thầy/Cô &amp; Quản trị:</strong> Đăng nhập bằng tài khoản được cấp để tự động mở cổng tiếp nhận &amp; xử lý.</span>
+        </li>
+        <li>
+          <svg class="ic ic-sm ic-brand"><use href="#ic-lock"></use></svg>
+          <span>Vẫn có thể bật <strong>ẩn danh biệt danh</strong> ở từng bài viết khi gửi chia sẻ.</span>
+        </li>
+      </ul>
+    </aside>
+
+    <div>
+      <div class="tab-bar">
+        <button type="button" class="tab-btn is-active" data-tab="login">Đăng nhập</button>
+        <button type="button" class="tab-btn" data-tab="register">Tạo tài khoản học sinh</button>
+      </div>
+
+      <form id="unifiedLoginForm">
+        <div>
+          <label for="loginUser">Tên đăng nhập</label>
+          <input id="loginUser" name="username" autocomplete="username" required placeholder="Nhập tên đăng nhập">
+        </div>
+        <div>
+          <label for="loginPass">Mật khẩu</label>
+          <input id="loginPass" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+        </div>
+        <button type="submit">Đăng nhập</button>
+        <p id="unifiedLoginStatus" role="status"></p>
+      </form>
+
+      <form id="studentRegisterForm" class="hidden">
+        <div>
+          <label for="stuRegUser">Tên đăng nhập (<%= limits.USERNAME_MIN %>–<%= limits.USERNAME_MAX %> ký tự, không dấu)</label>
+          <input id="stuRegUser" name="username" minlength="<%= limits.USERNAME_MIN %>" maxlength="<%= limits.USERNAME_MAX %>" required placeholder="ví dụ: may_xanh_10a">
+        </div>
+        <div>
+          <label for="stuRegNick">Biệt danh hiển thị (không bắt buộc, không cần tên thật)</label>
+          <input id="stuRegNick" name="nickname" maxlength="<%= limits.NICKNAME_MAX %>" placeholder="ví dụ: Bạn Mây Xanh">
+        </div>
+        <div>
+          <label for="stuRegPass">Mật khẩu (tối thiểu <%= limits.STUDENT_PASSWORD_MIN %> ký tự)</label>
+          <input id="stuRegPass" name="password" type="password" minlength="<%= limits.STUDENT_PASSWORD_MIN %>" required>
+        </div>
+        <button type="submit">Tạo tài khoản</button>
+        <p id="stuRegStatus" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>

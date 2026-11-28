@@ -1,0 +1,119 @@
+<section class="hero hero-compact">
+  <span class="tag">
+    <svg class="ic ic-sm"><use href="#ic-sparkles"></use></svg>
+    <span>TRÒ CHUYỆN CÙNG AI</span>
+  </span>
+  <h1>Bạn Lắng Nghe <em>luôn sẵn sàng ở đây.</em></h1>
+  <p>
+    Em có thể tâm sự thoải mái bằng tiếng Việt. Cuộc trò chuyện không tự động gửi cho ai trừ khi em chủ động bấm nút chuyển lời cho thầy cô.
+  </p>
+</section>
+
+<section class="card chat-shell">
+  <div class="chat-topbar">
+    <div class="ai-persona">
+      <div class="ai-avatar" aria-hidden="true">
+        <svg class="ic ic-lg ic-brand"><use href="#ic-sparkles"></use></svg>
+      </div>
+      <div>
+        <strong>Bạn Lắng Nghe AI</strong>
+        <div>
+          <span class="badge <%= aiStatus.isDemoMode ? 'badge-neutral' : 'badge-success' %>">
+            <%= aiStatus.isDemoMode ? 'Chế độ Demo nội bộ' : 'Đang kết nối ' + aiStatus.provider.toUpperCase() + ' (' + aiStatus.model + ')' %>
+          </span>
+        </div>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button type="button" id="openEscalateBtn" class="btn-secondary">
+        <svg class="ic ic-sm"><use href="#ic-mail"></use></svg>
+        <span>Chuyển cho Thầy/Cô</span>
+      </button>
+      <button type="button" id="clearChatBtn" class="btn-secondary">
+        <svg class="ic ic-sm"><use href="#ic-refresh"></use></svg>
+        <span>Làm mới</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="mood-bar">
+    <span class="muted">Cảm xúc hiện tại:</span>
+    <div class="pill-group" id="aiMoodGroup">
+      <% moodOptions.forEach((m) => { %>
+        <label class="pill-option pill-sm">
+          <input type="radio" name="aiMood" value="<%= m.value %>">
+          <span><%= m.icon %> <%= m.label %></span>
+        </label>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="starter-chips" id="starterChips">
+    <% demoPrompts.forEach((prompt) => { %>
+      <button type="button" class="chip-btn" data-prompt="<%= prompt %>"><%= prompt %></button>
+    <% }) %>
+  </div>
+
+  <div id="aiCrisisBox" class="notice-crisis hidden" role="alert">
+    <strong class="inline-ic">
+      <svg class="ic ic-sm ic-danger"><use href="#ic-alert"></use></svg>
+      <span>Em không đơn độc — hãy kết nối hỗ trợ ngay nếu đang không an toàn:</span>
+    </strong>
+    <ul id="aiHotlineList"></ul>
+  </div>
+
+  <div id="chatMessages" class="chat-messages" aria-live="polite">
+    <div class="chat-bubble is-assistant">
+      <div class="bubble-meta">Bạn Lắng Nghe AI</div>
+      <p>Chào em! Hôm nay lòng em thế nào? Em muốn kể chuyện trường lớp, bạn bè, gia đình hay chỉ muốn thở nhẹ một chút cùng mình?</p>
+    </div>
+  </div>
+
+  <div id="aiTypingIndicator" class="typing-dots hidden" aria-label="AI đang suy nghĩ">
+    <span></span><span></span><span></span>
+  </div>
+
+  <form id="chatForm" class="chat-input-form">
+    <textarea
+      id="chatInput"
+      name="message"
+      rows="2"
+      maxlength="<%= limits.AI_MESSAGE_MAX %>"
+      placeholder="Nhập điều em muốn tâm sự..."
+      required
+    ></textarea>
+    <button type="submit" id="chatSendBtn">
+      <svg class="ic ic-sm"><use href="#ic-send"></use></svg>
+      <span>Gửi</span>
+    </button>
+  </form>
+  <p id="chatStatus" class="muted" role="status"></p>
+
+  <div id="escalatePanel" class="escalate-panel hidden">
+    <h3 class="heading-with-icon">
+      <svg class="ic ic-brand"><use href="#ic-mail"></use></svg>
+      <span>Gửi đoạn tâm sự này cho Thầy/Cô phụ trách</span>
+    </h3>
+    <p class="muted">Chỉ khi em xác nhận, hệ thống mới mã hóa và chuyển nội dung sang hộp thư để thầy cô đọc và hỗ trợ.</p>
+    <form id="escalateForm">
+      <label for="escalateCategory">Chủ đề chính</label>
+      <select id="escalateCategory" name="category">
+        <% categories.forEach((cat) => { %>
+          <option value="<%= cat %>"><%= cat %></option>
+        <% }) %>
+      </select>
+      <label for="escalateNote">Lời nhắn thêm cho Thầy/Cô (không bắt buộc)</label>
+      <textarea id="escalateNote" name="note" rows="3" placeholder="Ví dụ: Em muốn thầy cô đọc đoạn trò chuyện này và cho em lời khuyên..."></textarea>
+      <label for="escalateContact">Thông tin liên hệ an toàn (không bắt buộc)</label>
+      <input id="escalateContact" name="preferredContact" maxlength="<%= limits.CONTACT_MAX %>" placeholder="Không bắt buộc">
+      <div class="row-actions">
+        <button type="submit">
+          <svg class="ic ic-sm"><use href="#ic-send"></use></svg>
+          <span>Xác nhận gửi Thầy/Cô</span>
+        </button>
+        <button type="button" id="cancelEscalateBtn" class="btn-secondary">Hủy</button>
+      </div>
+      <p id="escalateResult" role="status"></p>
+    </form>
+  </div>
+</section>

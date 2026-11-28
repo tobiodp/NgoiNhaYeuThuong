@@ -1,0 +1,280 @@
+<section class="hero hero-split">
+  <div>
+    <span class="tag">
+      <svg class="ic ic-sm"><use href="#ic-shield"></use></svg>
+      <span>GÓC CHIA SẺ RIÊNG TƯ</span>
+    </span>
+    <h1>Điều em muốn nói<br><em>đều đáng được lắng nghe.</em></h1>
+    <p>
+      Em có thể chia sẻ hoàn toàn ẩn danh (trình duyệt tự lưu để đọc phản hồi 2 chiều từ thầy cô ở ngay bên dưới) hoặc dùng tài khoản học sinh để lưu trên nhiều thiết bị.
+    </p>
+    <div class="quick-pathways">
+      <a href="#letterForm" class="pathway-pill">
+        <svg class="ic ic-sm"><use href="#ic-mail"></use></svg>
+        <span>Viết tâm sự ngay</span>
+      </a>
+      <a href="<%= pageRoutes.ASSESSMENT %>" class="pathway-pill">
+        <svg class="ic ic-sm"><use href="#ic-clipboard"></use></svg>
+        <span>Tự đánh giá (3 bài)</span>
+      </a>
+      <a href="<%= pageRoutes.DIARY %>" class="pathway-pill">
+        <svg class="ic ic-sm"><use href="#ic-book"></use></svg>
+        <span>Nhật ký riêng tư</span>
+      </a>
+      <a href="<%= pageRoutes.AI_CHAT %>" class="pathway-pill">
+        <svg class="ic ic-sm"><use href="#ic-sparkles"></use></svg>
+        <span>Trò chuyện cùng AI</span>
+      </a>
+      <a href="<%= pageRoutes.RELAX %>" class="pathway-pill">
+        <svg class="ic ic-sm"><use href="#ic-headphones"></use></svg>
+        <span>Nghe Lo-fi &amp; Thở</span>
+      </a>
+    </div>
+  </div>
+
+  <aside class="hero-visual-card" aria-label="Cam kết an toàn và bảo mật">
+    <svg viewBox="0 0 280 130" class="hero-illustration" aria-hidden="true">
+      <rect x="18" y="14" width="244" height="102" rx="18" fill="#eef3fb" stroke="#c9d9ee" stroke-width="2" />
+      <circle cx="212" cy="46" r="18" fill="#ffe09e" opacity="0.9" />
+      <path d="M40 94 Q88 62 142 88 T242 82 L242 104 L40 104 Z" fill="#d9e4f7" />
+      <rect x="66" y="42" width="76" height="54" rx="10" fill="#ffffff" stroke="#2c4a7c" stroke-width="2.2" />
+      <path d="M68 46 L104 72 L140 46" fill="none" stroke="#2c4a7c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="136" cy="44" r="10" fill="#f29bab" />
+      <text x="136" y="48" text-anchor="middle" font-size="11" fill="#ffffff">♥</text>
+    </svg>
+    <ul class="trust-list">
+      <li>
+        <svg class="ic ic-sm ic-brand"><use href="#ic-lock"></use></svg>
+        <span>Mã hóa <strong>AES-256-GCM</strong> trước khi lưu trữ</span>
+      </li>
+      <li>
+        <svg class="ic ic-sm ic-brand"><use href="#ic-message"></use></svg>
+        <span>Không cần đăng nhập vẫn nhắn tin <strong>2 chiều</strong></span>
+      </li>
+      <li>
+        <svg class="ic ic-sm ic-brand"><use href="#ic-heart"></use></svg>
+        <span>Tôn trọng, ấm áp và không phán xét</span>
+      </li>
+    </ul>
+  </aside>
+</section>
+
+<section class="card assessment-showcase" aria-labelledby="screeningHeading">
+  <div class="section-heading-row">
+    <div>
+      <span class="badge badge-icon">
+        <svg class="ic ic-xs"><use href="#ic-clipboard"></use></svg>
+        <span>TỰ KIỂM TRA SỨC KHỎE TINH THẦN</span>
+      </span>
+      <h2 id="screeningHeading">3 Bài Test Sàng Lọc Chuẩn Quốc Tế</h2>
+      <p>Giống bộ sàng lọc tại các phòng khám tâm lý — giúp em tự đo trạng thái 1–2 tuần gần đây và nhận gợi ý chăm sóc phù hợp.</p>
+    </div>
+    <a href="<%= pageRoutes.ASSESSMENT %>" class="btn-secondary">
+      <span>Xem tất cả bài test</span>
+      <svg class="ic ic-sm"><use href="#ic-arrow-right"></use></svg>
+    </a>
+  </div>
+
+  <div class="assessment-promo-grid">
+    <% assessmentSummaries.forEach((item) => { %>
+      <article class="assessment-promo-card">
+        <div class="assessment-promo-top">
+          <span class="assessment-code-pill"><%= item.code %></span>
+          <span class="badge badge-neutral"><%= item.badge %></span>
+        </div>
+        <h3><%= item.title %></h3>
+        <p><%= item.shortDesc %></p>
+        <div class="assessment-promo-meta">
+          <span class="inline-ic">
+            <svg class="ic ic-xs"><use href="#ic-clipboard"></use></svg>
+            <span><%= item.questionCount %> câu hỏi</span>
+          </span>
+          <span class="inline-ic">
+            <svg class="ic ic-xs"><use href="#ic-calendar"></use></svg>
+            <span><%= item.durationLabel %></span>
+          </span>
+        </div>
+        <a href="<%= pageRoutes.ASSESSMENT %>?test=<%= item.id %>" class="assessment-start-btn">
+          <span>Làm bài <%= item.code %> ngay</span>
+          <svg class="ic ic-sm ic-arrow"><use href="#ic-arrow-right"></use></svg>
+        </a>
+      </article>
+    <% }) %>
+  </div>
+
+  <p class="assessment-footnote inline-ic">
+    <svg class="ic ic-xs"><use href="#ic-alert"></use></svg>
+    <span><strong>Lưu ý y khoa:</strong> <%= assessmentDisclaimer %></span>
+  </p>
+</section>
+
+<section class="card">
+  <h2 class="heading-with-icon">
+    <svg class="ic ic-brand"><use href="#ic-mail"></use></svg>
+    <span>Hộp thư tâm sự gửi Thầy/Cô</span>
+  </h2>
+
+  <div class="notice-warning">
+    <strong>Trước khi gửi, em cần biết:</strong>
+    <ul>
+      <li>Đây không phải dịch vụ trực 24/7 và không phù hợp cho tình huống khẩn cấp.</li>
+      <li>Không ghi họ tên thật, địa chỉ nhà, mật khẩu hoặc thông tin riêng tư không cần thiết.</li>
+      <li>Khi gửi ẩn danh không cần đăng nhập, thiết bị này sẽ tự lưu hộp thư để em xem phản hồi thầy cô và nhắn tiếp ở mục bên dưới (có nút xóa dấu vết bất cứ lúc nào).</li>
+    </ul>
+  </div>
+
+  <% if (currentUser && currentUser.role === roles.STUDENT) { %>
+    <div class="notice-info">
+      Đang đăng nhập với biệt danh <strong><%= currentUser.nickname || currentUser.username %></strong>. Em có thể chọn gửi kèm biệt danh hoặc vẫn giữ ẩn danh ở lựa chọn bên dưới.
+    </div>
+  <% } %>
+
+  <form id="letterForm">
+    <div class="form-section">
+      <div class="form-group">
+        <label>1. Hôm nay "thời tiết cảm xúc" của em thế nào? (không bắt buộc)</label>
+        <div class="pill-group" id="moodGroup">
+          <% moodOptions.forEach((m) => { %>
+            <label class="pill-option">
+              <input type="radio" name="mood" value="<%= m.value %>">
+              <span><%= m.icon %> <%= m.label %></span>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="stressLevel">Mức độ căng thẳng hiện tại: <strong id="stressValue">3</strong>/5</label>
+        <input id="stressLevel" name="stressLevel" type="range" min="<%= limits.STRESS_MIN %>" max="<%= limits.STRESS_MAX %>" value="3">
+        <div class="stress-scale" aria-hidden="true">
+          <span>1 · Rất nhẹ</span>
+          <span>3 · Trung bình</span>
+          <span>5 · Rất căng</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <div class="form-group">
+        <label>2. Điều em mong muốn nhất lúc này</label>
+        <div class="radio-stack">
+          <% supportNeeds.forEach((need, idx) => { %>
+            <label class="check-card">
+              <input type="radio" name="supportNeed" value="<%= need.value %>" <%= idx === 0 ? 'checked' : '' %>>
+              <span><%= need.label %></span>
+            </label>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="category">3. Điều em muốn chia sẻ thuộc chủ đề nào?</label>
+      <select id="category" name="category" required>
+        <option value="">Chọn chủ đề</option>
+        <% categories.forEach((cat) => { %>
+          <option value="<%= cat %>"><%= cat %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <div class="field-head">
+        <label for="message">4. Nội dung chia sẻ (<%= limits.LETTER_MIN %>–<%= limits.LETTER_MAX.toLocaleString('vi-VN') %> ký tự)</label>
+        <span id="msgCharCount" class="char-counter">0 / <%= limits.LETTER_MAX.toLocaleString('vi-VN') %></span>
+      </div>
+      <textarea
+        id="message"
+        name="message"
+        minlength="<%= limits.LETTER_MIN %>"
+        maxlength="<%= limits.LETTER_MAX %>"
+        required
+        placeholder="Em có thể kể điều đã xảy ra, cảm xúc của em và điều em mong được hỗ trợ..."
+      ></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="preferredContact">Thông tin liên hệ an toàn (không bắt buộc)</label>
+      <input
+        id="preferredContact"
+        name="preferredContact"
+        maxlength="<%= limits.CONTACT_MAX %>"
+        placeholder="Chỉ điền nếu em muốn thầy cô liên hệ qua kênh an toàn"
+      >
+    </div>
+
+    <% if (currentUser && currentUser.role === roles.STUDENT) { %>
+      <label class="check-row">
+        <input type="checkbox" name="isAnonymous" id="isAnonymous" value="true" checked>
+        <span>Giữ ẩn danh biệt danh của em đối với thầy cô khi đọc bài viết này</span>
+      </label>
+    <% } %>
+
+    <label class="check-row">
+      <input type="checkbox" id="consent" required>
+      <span>Em đã đọc thông tin phía trên và hiểu rằng nội dung sẽ được người phụ trách có thẩm quyền xem để hỗ trợ.</span>
+    </label>
+
+    <button type="submit">
+      <svg class="ic ic-sm"><use href="#ic-send"></use></svg>
+      <span>Gửi chia sẻ tới Thầy/Cô</span>
+    </button>
+    <p id="result" role="status"></p>
+  </form>
+</section>
+
+<section id="anonInboxSection" class="card hidden">
+  <div class="dash-head">
+    <div>
+      <h2 class="heading-with-icon">
+        <svg class="ic ic-brand"><use href="#ic-mail"></use></svg>
+        <span>Thư ẩn danh em đã gửi trên thiết bị này</span>
+      </h2>
+      <p class="muted">Chỉ hiển thị trên trình duyệt này. Nếu dùng máy chung, hãy bấm "Xóa khỏi máy này" sau khi xem xong.</p>
+    </div>
+    <div class="row-actions">
+      <button type="button" id="anonRefreshBtn" class="btn-secondary">
+        <svg class="ic ic-sm"><use href="#ic-refresh"></use></svg>
+        <span>Làm mới</span>
+      </button>
+      <button type="button" id="anonClearBtn" class="btn-danger">
+        <svg class="ic ic-sm"><use href="#ic-trash"></use></svg>
+        <span>Xóa khỏi máy này</span>
+      </button>
+    </div>
+  </div>
+
+  <p id="anonInboxStatus" class="muted" role="status"></p>
+  <div id="anonLettersList" class="letter-list"></div>
+
+  <div id="anonThreadPanel" class="detail-panel hidden">
+    <div class="thread-head">
+      <div>
+        <h3 id="anonThreadTitle"></h3>
+        <p id="anonThreadMeta" class="muted"></p>
+      </div>
+      <span id="anonThreadBadge" class="badge"></span>
+    </div>
+
+    <div id="anonThreadBody" class="detail-body hidden"></div>
+    <div id="anonThreadMessages" class="message-timeline"></div>
+
+    <form id="anonReplyForm">
+      <label for="anonReplyInput">Nhắn thêm cho Thầy/Cô</label>
+      <textarea
+        id="anonReplyInput"
+        name="message"
+        rows="3"
+        minlength="<%= limits.REPLY_MIN %>"
+        maxlength="<%= limits.REPLY_MAX %>"
+        required
+        placeholder="Em có thể chia sẻ thêm hoặc trả lời lại thầy cô ở đây..."
+      ></textarea>
+      <button type="submit">
+        <svg class="ic ic-sm"><use href="#ic-send"></use></svg>
+        <span>Gửi phản hồi</span>
+      </button>
+      <p id="anonReplyStatus" role="status"></p>
+    </form>
+  </div>
+</section>
