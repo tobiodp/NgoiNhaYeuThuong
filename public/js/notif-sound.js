@@ -3,7 +3,12 @@ const SOUND_STORAGE_KEY = 'nyt.notifSound';
 let audioCtx = null;
 let audioUnlocked = false;
 let lastChimeAt = 0;
-let fallbackAudioUrl = '';
+let activeToastTimer = null;
+
+const chimeAudio = typeof Audio !== 'undefined' ? new Audio('/audio/notify.wav') : null;
+if (chimeAudio) {
+  chimeAudio.preload = 'auto';
+}
 
 export function isNotifSoundEnabled() {
   try {
@@ -19,7 +24,7 @@ export function toggleNotifSound() {
     localStorage.setItem(SOUND_STORAGE_KEY, next ? 'on' : 'off');
   } catch {}
   if (next) {
-    unlockAudioContext();
+    unlockAudio();
   }
   return next;
 }
@@ -36,75 +41,30 @@ function getAudioContext() {
   return audioCtx;
 }
 
-function getFallbackChimeUrl() {
-  if (fallbackAudioUrl) return fallbackAudioUrl;
-  try {
-    const sampleRate = 22050;
-    const durationSec = 0.42;
-    const numSamples = Math.floor(sampleRate * durationSec);
-    const buffer = new ArrayBuffer(44 + numSamples * 2);
-    const view = new DataView(buffer);
-
-    const writeStr = (offset, str) => {
-      for (let i = 0; i < str.length; i += 1) {
-        view.setUint8(offset + i, str.charCodeAt(i));
+function unlockAudio() {
+  if (chimeAudio && !audioUnlocked) {
+    try {
+      chimeAudio.muted = true;
+      const p = chimeAudio.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          chimeAudio.pause();
+          chimeAudio.currentTime = 0;
+          chimeAudio.muted = false;
+          audioUnlocked = true;
+        }).catch(() => {
+          chimeAudio.muted = false;
+        });
       }
-    };
-
-    writeStr(0, 'RIFF');
-    view.setUint32(4, 36 + numSamples * 2, true);
-    writeStr(8, 'WAVE');
-    writeStr(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeStr(36, 'data');
-    view.setUint32(40, numSamples * 2, true);
-
-    for (let i = 0; i < numSamples; i += 1) {
-      const t = i / sampleRate;
-      let sample = 0;
-      if (t < 0.2) {
-        const env = Math.exp(-t * 14) * Math.min(1, t / 0.01);
-        sample += (0.65 * Math.sin(2 * Math.PI * 587.33 * t) + 0.35 * Math.sin(2 * Math.PI * 1174.66 * t)) * env;
-      }
-      if (t >= 0.1) {
-        const t2 = t - 0.1;
-        const env2 = Math.exp(-t2 * 9.5) * Math.min(1, t2 / 0.01);
-        sample += (0.65 * Math.sin(2 * Math.PI * 880 * t2) + 0.35 * Math.sin(2 * Math.PI * 1760 * t2)) * env2;
-      }
-      const clamped = Math.max(-1, Math.min(1, sample * 0.45));
-      view.setInt16(44 + i * 2, clamped * 32767, true);
+    } catch {
+      chimeAudio.muted = false;
     }
-
-    fallbackAudioUrl = URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
-    return fallbackAudioUrl;
-  } catch {
-    return '';
   }
-}
 
-function playWavFallback() {
-  const url = getFallbackChimeUrl();
-  if (!url) return;
-  try {
-    const audio = new Audio(url);
-    audio.volume = 0.7;
-    audio.play().catch(() => {});
-  } catch {}
-}
-
-function unlockAudioContext() {
   const ctx = getAudioContext();
   if (!ctx) return;
 
   const prime = () => {
-    if (audioUnlocked) return;
-    audioUnlocked = true;
     try {
       const buf = ctx.createBuffer(1, 1, 22050);
       const src = ctx.createBufferSource();
@@ -121,9 +81,9 @@ function unlockAudioContext() {
   }
 }
 
-document.addEventListener('pointerdown', unlockAudioContext, { passive: true });
-document.addEventListener('keydown', unlockAudioContext, { passive: true });
-document.addEventListener('touchstart', unlockAudioContext, { passive: true });
+document.addEventListener('pointerdown', unlockAudio, { passive: true });
+document.addEventListener('keydown', unlockAudio, { passive: true });
+document.addEventListener('touchstart', unlockAudio, { passive: true });
 
 function scheduleChimeNote(ctx, freq, startOffsetSec, durationSec, peakGain) {
   const start = ctx.currentTime + startOffsetSec;
@@ -155,25 +115,12 @@ function scheduleChimeNote(ctx, freq, startOffsetSec, durationSec, peakGain) {
   harmonic.stop(start + durationSec + 0.02);
 }
 
-export function playNotificationChime({ urgent = false } = {}) {
-  if (!isNotifSoundEnabled()) return;
-  const nowMs = Date.now();
-  if (nowMs - lastChimeAt < 700) return;
-
+function playWebAudioFallback(urgent) {
   const ctx = getAudioContext();
-  if (!ctx) {
-    lastChimeAt = nowMs;
-    playWavFallback();
-    return;
-  }
+  if (!ctx) return;
 
-  const runWebAudio = () => {
-    if (ctx.state !== 'running') {
-      lastChimeAt = Date.now();
-      playWavFallback();
-      return;
-    }
-    lastChimeAt = Date.now();
+  const run = () => {
+    if (ctx.state !== 'running') return;
     if (urgent) {
       scheduleChimeNote(ctx, 659.25, 0, 0.24, 0.28);
       scheduleChimeNote(ctx, 880, 0.11, 0.28, 0.32);
@@ -185,11 +132,69 @@ export function playNotificationChime({ urgent = false } = {}) {
   };
 
   if (ctx.state === 'suspended') {
-    ctx.resume().then(runWebAudio).catch(() => {
-      lastChimeAt = Date.now();
-      playWavFallback();
-    });
+    ctx.resume().then(run).catch(() => {});
   } else {
-    runWebAudio();
+    run();
   }
+}
+
+export function playNotificationChime({ urgent = false, force = false } = {}) {
+  if (!force && !isNotifSoundEnabled()) return;
+  const nowMs = Date.now();
+  if (!force && nowMs - lastChimeAt < 600) return;
+  lastChimeAt = nowMs;
+
+  if (chimeAudio) {
+    try {
+      chimeAudio.muted = false;
+      chimeAudio.volume = urgent ? 1.0 : 0.85;
+      chimeAudio.currentTime = 0;
+      const playPromise = chimeAudio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => playWebAudioFallback(urgent));
+      }
+      return;
+    } catch {}
+  }
+
+  playWebAudioFallback(urgent);
+}
+
+export function showMessageToast(title, subtitle = '') {
+  if (!document.body || !title) return;
+  let toast = document.getElementById('nytLiveToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'nytLiveToast';
+    toast.className = 'nyt-toast hidden';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.append(toast);
+  }
+
+  toast.innerHTML = '';
+  const icon = document.createElement('span');
+  icon.className = 'nyt-toast-dot';
+  icon.setAttribute('aria-hidden', 'true');
+
+  const body = document.createElement('div');
+  body.className = 'nyt-toast-body';
+  const strong = document.createElement('strong');
+  strong.textContent = title;
+  body.append(strong);
+  if (subtitle) {
+    const small = document.createElement('small');
+    small.textContent = subtitle;
+    body.append(small);
+  }
+
+  toast.append(icon, body);
+  toast.classList.remove('hidden');
+  toast.classList.add('is-visible');
+
+  clearTimeout(activeToastTimer);
+  activeToastTimer = setTimeout(() => {
+    toast.classList.remove('is-visible');
+    toast.classList.add('hidden');
+  }, 3500);
 }

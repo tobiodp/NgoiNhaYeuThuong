@@ -1,7 +1,7 @@
 import { API_ENDPOINTS, STATUS_LABELS } from './constants.js';
 import { apiRequest, formatTime } from './api.js';
 import { getSavedAnonCodes } from './anon-inbox.js';
-import { isNotifSoundEnabled, playNotificationChime, toggleNotifSound } from './notif-sound.js';
+import { isNotifSoundEnabled, playNotificationChime, showMessageToast, toggleNotifSound } from './notif-sound.js';
 
 const bellBtn = document.getElementById('studentHeaderBell');
 const bellCount = document.getElementById('studentBellCount');
@@ -55,6 +55,7 @@ function connectRealtimeStream() {
     } catch {}
     if (payload?.type === 'staff_replied') {
       playNotificationChime();
+      showMessageToast('Thầy/Cô vừa phản hồi tin nhắn mới', payload.category || '');
     }
     fetchNotifications();
     window.dispatchEvent(new CustomEvent('nyt:realtime-update', { detail: payload }));
@@ -73,7 +74,7 @@ soundToggleBtn?.addEventListener('click', (event) => {
   const enabled = toggleNotifSound();
   renderSoundButton();
   if (enabled) {
-    playNotificationChime();
+    playNotificationChime({ force: true });
   }
 });
 

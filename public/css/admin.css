@@ -544,17 +544,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: 10px;
-  padding: 10px 12px;
-  background: #f8f9fb;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
   border: 1px solid #e5e7eb;
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
 .case-inline-field {
   flex: 1 1 150px;
   display: grid;
-  gap: 4px;
+  gap: 5px;
 }
 
 .case-inline-field label {
@@ -564,56 +565,81 @@
   color: #4b5563;
 }
 
-.case-inline-field select {
-  padding: 7px 10px;
-  font-size: 12.5px;
-  background: #ffffff;
-}
-
-/* Neutral Messenger Bubbles inside Admin */
+/* Polished Messenger Bubbles inside Admin */
 .admin-body .messenger-timeline {
-  background: #f8f9fb;
-  border-color: #e5e7eb;
-  max-height: 390px;
-  margin: 2px 0;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 18px 20px;
+  gap: 14px;
+  max-height: 420px;
+  align-content: start;
+  margin: 4px 0;
 }
 
 .admin-body .msg-row.is-other .msg-bubble {
   background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-left: 3px solid #94a3b8;
-  color: #111827;
+  border: 1px solid #e2e8f0;
+  border-left: 1px solid #e2e8f0;
+  color: #0f172a;
+  border-radius: 18px 18px 18px 5px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
 
 .admin-body .msg-row.is-me .msg-bubble {
-  background: #eff6ff;
-  border: 1px solid #dbeafe;
-  color: #1e293b;
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+  border: 0;
+  color: #ffffff;
+  border-radius: 18px 18px 5px 18px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
 }
 
-.admin-body .msg-initial-tag {
-  background: #f3f4f6;
-  color: #374151;
+.admin-body .msg-row.is-me .msg-initial-tag {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.admin-body .msg-row.is-other .msg-initial-tag {
+  background: #eff6ff;
+  color: #1d4ed8;
 }
 
 .receipt-footnote {
   font-size: 12px;
   color: #6b7280;
   text-align: right;
-  margin: -4px 4px 0;
+  margin: -2px 4px 0;
 }
 
 /* Composer */
 .composer-box {
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 12px 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px 16px;
   background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.composer-box:focus-within {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .composer-box.is-internal-mode {
   background: #fffbeb;
   border-color: #fde68a;
+}
+
+.composer-box textarea {
+  border-color: #e5e7eb;
+  background: #f9fafb;
+  min-height: 84px;
+  border-radius: 10px;
+}
+
+.composer-box textarea:focus {
+  background: #ffffff;
 }
 
 .composer-tabs {
@@ -824,11 +850,33 @@
   min-width: 0;
 }
 
+.admin-body button.cselect-trigger {
+  background: #ffffff;
+  color: #111827;
+  border: 1px solid #d1d5db;
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.admin-body button.cselect-trigger:hover {
+  background: #ffffff;
+  color: #111827;
+  border-color: #9ca3af;
+  box-shadow: none;
+}
+
 .admin-body .thread-toolbar-row button.cselect-trigger,
 .admin-body .case-inline-field button.cselect-trigger {
   padding: 7px 10px;
   font-size: 12.5px;
-  background: #ffffff;
+}
+
+.admin-body .cselect-label {
+  color: #111827;
+}
+
+.admin-body .cselect-label.is-placeholder {
+  color: #6b7280;
 }
 
 .admin-body .cselect.is-open button.cselect-trigger,
@@ -838,24 +886,32 @@
 }
 
 .admin-body .cselect-menu {
-  min-width: 165px;
+  min-width: 175px;
   background: #ffffff;
   border-color: #e5e7eb;
 }
 
 .admin-body button.cselect-option {
+  background: transparent;
+  color: #111827;
+  border: 0;
   font-size: 12.5px;
+  font-weight: 500;
   padding: 7px 10px;
+  box-shadow: none;
 }
 
 .admin-body button.cselect-option:hover,
 .admin-body button.cselect-option:focus-visible {
   background: #f3f4f6;
+  color: #111827;
+  box-shadow: none;
 }
 
 .admin-body button.cselect-option.is-selected {
   background: #eff6ff;
   color: #1d4ed8;
+  font-weight: 600;
 }
 
 .admin-body .cselect-check {

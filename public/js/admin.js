@@ -8,7 +8,7 @@ import {
   UI_LABELS
 } from './constants.js';
 import { apiRequest, ensureCsrf, formatShortTime, formatTime, renderTimeline } from './api.js';
-import { isNotifSoundEnabled, playNotificationChime, toggleNotifSound } from './notif-sound.js';
+import { isNotifSoundEnabled, playNotificationChime, showMessageToast, toggleNotifSound } from './notif-sound.js';
 
 const dashboard = document.getElementById('dashboard');
 const whoEl = document.getElementById('who');
@@ -70,7 +70,7 @@ adminSoundToggleBtn?.addEventListener('click', () => {
   const enabled = toggleNotifSound();
   renderAdminSoundButton();
   if (enabled) {
-    playNotificationChime();
+    playNotificationChime({ force: true });
   }
 });
 
@@ -719,6 +719,10 @@ function connectAdminRealtime() {
 
     if (payload?.type === 'letter_created' || payload?.type === 'student_replied') {
       playNotificationChime({ urgent: payload?.priority === 'urgent' });
+      showMessageToast(
+        payload.type === 'letter_created' ? 'Có lá thư chia sẻ mới' : 'Học sinh vừa nhắn phản hồi mới',
+        payload.priority === 'urgent' ? 'Mức độ: Khẩn cấp' : ''
+      );
     }
 
     clearTimeout(realtimeRefreshTimer);
