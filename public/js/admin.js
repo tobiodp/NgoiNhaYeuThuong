@@ -8,12 +8,14 @@ import {
   UI_LABELS
 } from './constants.js';
 import { apiRequest, ensureCsrf, formatShortTime, formatTime, renderTimeline } from './api.js';
+import { isNotifSoundEnabled, playNotificationChime, toggleNotifSound } from './notif-sound.js';
 
 const dashboard = document.getElementById('dashboard');
 const whoEl = document.getElementById('who');
 
 const headerBell = document.getElementById('adminHeaderBell');
 const bellCount = document.getElementById('adminBellCount');
+const adminSoundToggleBtn = document.getElementById('adminSoundToggleBtn');
 
 const tabInboxBtn = document.getElementById('tabInboxBtn');
 const tabStatsBtn = document.getElementById('tabStatsBtn');
@@ -56,9 +58,26 @@ function isAdmin() {
   return currentUser && currentUser.role === 'admin';
 }
 
+function renderAdminSoundButton() {
+  if (!adminSoundToggleBtn) return;
+  const enabled = isNotifSoundEnabled();
+  adminSoundToggleBtn.textContent = enabled ? '🔔 Âm báo: Bật' : '🔕 Âm báo: Tắt';
+  adminSoundToggleBtn.classList.toggle('is-muted', !enabled);
+}
+
+adminSoundToggleBtn?.addEventListener('click', () => {
+  const enabled = toggleNotifSound();
+  renderAdminSoundButton();
+  if (enabled) {
+    playNotificationChime();
+  }
+});
+
 function showDashboard() {
   dashboard?.classList.remove('hidden');
   headerBell?.classList.remove('hidden');
+  adminSoundToggleBtn?.classList.remove('hidden');
+  renderAdminSoundButton();
   whoEl.textContent = `${currentUser.username} · ${ROLE_LABELS[currentUser.role] || currentUser.role}`;
 
   tabStatsBtn?.classList.toggle('hidden', !canManage());
@@ -117,15 +136,15 @@ async function loadLetters() {
     const query = params.toString() ? `?${params.toString()}` : '';
     const data = await apiRequest(`${API_ENDPOINTS.ADMIN_LETTERS}${query}`);
 
-    lettersBox.innerHTML = '';
     if (!data.letters.length) {
       const empty = document.createElement('p');
       empty.className = 'muted';
       empty.textContent = UI_LABELS.EMPTY_LETTERS;
-      lettersBox.append(empty);
+      lettersBox.replaceChildren(empty);
       return;
     }
 
+    const frag = document.createDocumentFragment();
     for (const item of data.letters) {
       const card = document.createElement('button');
       card.type = 'button';
@@ -181,8 +200,9 @@ async function loadLetters() {
 
       card.append(top, meta);
       card.addEventListener('click', () => openLetter(item.id));
-      lettersBox.append(card);
+      frag.append(card);
     }
+    lettersBox.replaceChildren(frag);
   } catch (err) {
     lettersBox.textContent = err.message;
   }
@@ -692,17 +712,20 @@ function connectAdminRealtime() {
       payload = JSON.parse(event.data || '{}');
     } catch {}
 
+    if (payload?.type === 'letter_created' || payload?.type === 'student_replied') {
+      playNotificationChime({ urgent: payload?.priority === 'urgent' });
+    }
+
     clearTimeout(realtimeRefreshTimer);
     realtimeRefreshTimer = setTimeout(async () => {
-      await Promise.all([loadInboxSummary(), loadLetters()]);
       if (
         payload?.letterId &&
         payload.letterId === selectedLetterId &&
         ['student_replied', 'student_read', 'staff_replied', 'internal_note_added', 'letter_updated', 'letter_claimed'].includes(payload.type)
       ) {
         await refreshOpenThreadInPlace(payload.letterId);
-        await Promise.all([loadInboxSummary(), loadLetters()]);
       }
+      await Promise.all([loadInboxSummary(), loadLetters()]);
     }, 120);
   });
 }

@@ -50,16 +50,18 @@ function closeThreadPanel() {
   listBox?.querySelectorAll('.letter-item.is-selected').forEach((el) => el.classList.remove('is-selected'));
 }
 
-async function loadLetters() {
-  listBox.textContent = UI_LABELS.LOADING;
+async function loadLetters({ silent = false } = {}) {
+  if (!silent && !listBox.children.length) {
+    listBox.textContent = UI_LABELS.LOADING;
+  }
   try {
     const data = await apiRequest(API_ENDPOINTS.STUDENT_LETTERS);
-    listBox.innerHTML = '';
     if (!data.letters.length) {
       listBox.textContent = 'Em chưa gửi bài chia sẻ nào từ tài khoản này.';
       return;
     }
 
+    const frag = document.createDocumentFragment();
     for (const item of data.letters) {
       const row = document.createElement('div');
       row.className = `letter-item ${item.priority === 'urgent' ? 'is-urgent' : ''} ${item.unreadStaffReplies > 0 ? 'is-unread' : ''}`.trim();
@@ -106,8 +108,9 @@ async function loadLetters() {
       });
 
       row.append(info, openBtn);
-      listBox.append(row);
+      frag.append(row);
     }
+    listBox.replaceChildren(frag);
   } catch (err) {
     listBox.textContent = err.message;
   }
@@ -142,7 +145,7 @@ async function openLetter(id) {
       onLoadMore: (beforeId) =>
         apiRequest(`${API_ENDPOINTS.STUDENT_LETTERS}/${encodeURIComponent(id)}/messages?beforeId=${encodeURIComponent(beforeId)}`)
     });
-    await loadLetters();
+    await loadLetters({ silent: true });
     window.dispatchEvent(new CustomEvent('nyt:student-notif-refresh'));
   } catch (err) {
     detailBody.classList.remove('hidden');
@@ -172,7 +175,7 @@ replyForm?.addEventListener('submit', async (event) => {
     });
     replyStatus.className = 'success';
     replyStatus.textContent = 'Đã gửi phản hồi.';
-    await loadLetters();
+    await loadLetters({ silent: true });
     window.dispatchEvent(new CustomEvent('nyt:student-notif-refresh'));
   } catch (err) {
     replyStatus.className = 'error';
@@ -182,7 +185,7 @@ replyForm?.addEventListener('submit', async (event) => {
 
 closeDetailBtn?.addEventListener('click', () => {
   closeThreadPanel();
-  loadLetters();
+  loadLetters({ silent: true });
 });
 
 deleteBtn?.addEventListener('click', async () => {
@@ -191,7 +194,7 @@ deleteBtn?.addEventListener('click', async () => {
   try {
     await apiRequest(`${API_ENDPOINTS.STUDENT_LETTERS}/${activeLetterId}`, { method: 'DELETE' });
     closeThreadPanel();
-    await loadLetters();
+    await loadLetters({ silent: true });
     window.dispatchEvent(new CustomEvent('nyt:student-notif-refresh'));
   } catch (err) {
     replyStatus.className = 'error';
@@ -234,13 +237,17 @@ async function refreshOpenStudentThreadInPlace() {
   } catch {}
 }
 
-window.addEventListener('nyt:realtime-update', async (event) => {
+let studentRealtimeTimer = null;
+
+window.addEventListener('nyt:realtime-update', (event) => {
   const detail = event.detail || {};
-  await loadLetters();
-  if (activeLetterId && (!detail.letterId || detail.letterId === activeLetterId)) {
-    await refreshOpenStudentThreadInPlace();
-    await loadLetters();
-  }
+  clearTimeout(studentRealtimeTimer);
+  studentRealtimeTimer = setTimeout(async () => {
+    if (activeLetterId && (!detail.letterId || detail.letterId === activeLetterId)) {
+      await refreshOpenStudentThreadInPlace();
+    }
+    await loadLetters({ silent: true });
+  }, 120);
 });
 
 refreshBtn?.addEventListener('click', loadLetters);

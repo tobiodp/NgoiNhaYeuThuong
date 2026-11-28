@@ -1,11 +1,13 @@
 import { API_ENDPOINTS, STATUS_LABELS } from './constants.js';
 import { apiRequest, formatTime } from './api.js';
 import { getSavedAnonCodes } from './anon-inbox.js';
+import { isNotifSoundEnabled, playNotificationChime, toggleNotifSound } from './notif-sound.js';
 
 const bellBtn = document.getElementById('studentHeaderBell');
 const bellCount = document.getElementById('studentBellCount');
 const popover = document.getElementById('studentNotifPopover');
 const notifList = document.getElementById('studentNotifList');
+const soundToggleBtn = document.getElementById('studentSoundToggleBtn');
 
 const baseTitle = document.title;
 let notifEventSource = null;
@@ -50,10 +52,31 @@ function connectRealtimeStream() {
     try {
       payload = JSON.parse(event.data || '{}');
     } catch {}
+    if (payload?.type === 'staff_replied') {
+      playNotificationChime();
+    }
     fetchNotifications();
     window.dispatchEvent(new CustomEvent('nyt:realtime-update', { detail: payload }));
   });
 }
+
+function renderSoundButton() {
+  if (!soundToggleBtn) return;
+  const enabled = isNotifSoundEnabled();
+  soundToggleBtn.textContent = enabled ? '🔔 Âm báo: Bật' : '🔕 Âm báo: Tắt';
+  soundToggleBtn.classList.toggle('is-muted', !enabled);
+}
+
+soundToggleBtn?.addEventListener('click', (event) => {
+  event.stopPropagation();
+  const enabled = toggleNotifSound();
+  renderSoundButton();
+  if (enabled) {
+    playNotificationChime();
+  }
+});
+
+renderSoundButton();
 
 async function fetchNotifications() {
   if (!bellBtn || !notifList) return;

@@ -314,14 +314,16 @@ export const letterService = {
 
     const now = new Date().toISOString();
     await letterRepository.markStudentRead(row.id, now);
-    await messageRepository.markReadBySenderType(row.id, MESSAGE_SENDER_TYPES.STAFF, now);
+    const readRes = await messageRepository.markReadBySenderType(row.id, MESSAGE_SENDER_TYPES.STAFF, now);
     await auditService.log(null, AUDIT_ACTIONS.LETTER_LOOKUP, row.id, AUDIT_SCOPES.PUBLIC);
 
-    realtimeService.notifyStaff({
-      type: 'student_read',
-      letterId: row.id,
-      assignedTo: row.assigned_to || null
-    });
+    if ((readRes.changes || 0) > 0 || (!row.student_read_at && Boolean(row.last_staff_reply_at))) {
+      realtimeService.notifyStaff({
+        type: 'student_read',
+        letterId: row.id,
+        assignedTo: row.assigned_to || null
+      });
+    }
 
     const page = await serializeMessagesPage(row.id, { includeInternal: false });
     return {
@@ -433,13 +435,15 @@ export const letterService = {
 
     const now = new Date().toISOString();
     await letterRepository.markStudentRead(row.id, now);
-    await messageRepository.markReadBySenderType(row.id, MESSAGE_SENDER_TYPES.STAFF, now);
+    const readRes = await messageRepository.markReadBySenderType(row.id, MESSAGE_SENDER_TYPES.STAFF, now);
 
-    realtimeService.notifyStaff({
-      type: 'student_read',
-      letterId: row.id,
-      assignedTo: row.assigned_to || null
-    });
+    if ((readRes.changes || 0) > 0 || (!row.student_read_at && Boolean(row.last_staff_reply_at))) {
+      realtimeService.notifyStaff({
+        type: 'student_read',
+        letterId: row.id,
+        assignedTo: row.assigned_to || null
+      });
+    }
 
     const page = await serializeMessagesPage(row.id, { includeInternal: false });
     return {
@@ -582,14 +586,16 @@ export const letterService = {
 
     const now = new Date().toISOString();
     await letterRepository.markStaffRead(row.id, now);
-    await messageRepository.markReadBySenderType(row.id, MESSAGE_SENDER_TYPES.STUDENT, now);
+    const readRes = await messageRepository.markReadBySenderType(row.id, MESSAGE_SENDER_TYPES.STUDENT, now);
     await auditService.log(staffUser.id, AUDIT_ACTIONS.LETTER_VIEWED, row.id, AUDIT_SCOPES.ADMIN);
 
-    notifyStudentAndAnon(row, {
-      type: 'staff_read',
-      letterId: row.id,
-      reference: toReference(row.id)
-    });
+    if (!row.staff_read_at || (readRes.changes || 0) > 0) {
+      notifyStudentAndAnon(row, {
+        type: 'staff_read',
+        letterId: row.id,
+        reference: toReference(row.id)
+      });
+    }
 
     const hideStudentIdentity = row.is_anonymous === 1 || !row.student_id;
     const page = await serializeMessagesPage(row.id, { includeInternal: true });

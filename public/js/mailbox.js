@@ -87,7 +87,7 @@ async function openAnonThread(secretCode) {
   }
 }
 
-async function loadDeviceInbox() {
+async function loadDeviceInbox({ silent = false } = {}) {
   const codes = getSavedAnonCodes();
   if (!codes.length || !anonInboxSection) {
     anonInboxSection?.classList.add('hidden');
@@ -95,7 +95,9 @@ async function loadDeviceInbox() {
   }
 
   anonInboxSection.classList.remove('hidden');
-  anonInboxStatus.textContent = UI_LABELS.LOADING;
+  if (!silent && !anonLettersList.children.length) {
+    anonInboxStatus.textContent = UI_LABELS.LOADING;
+  }
 
   try {
     const data = await apiRequest(API_ENDPOINTS.PUBLIC_DEVICE_INBOX, {
@@ -104,13 +106,14 @@ async function loadDeviceInbox() {
     });
     const letters = data.letters || [];
     anonInboxStatus.textContent = '';
-    anonLettersList.innerHTML = '';
 
     if (!letters.length) {
+      anonLettersList.innerHTML = '';
       anonInboxSection.classList.add('hidden');
       return;
     }
 
+    const frag = document.createDocumentFragment();
     for (const item of letters) {
       const row = document.createElement('div');
       row.className = `letter-item ${item.priority === 'urgent' ? 'is-urgent' : ''} ${item.unreadStaffReplies > 0 ? 'is-unread' : ''}`.trim();
@@ -155,8 +158,9 @@ async function loadDeviceInbox() {
       openBtn.addEventListener('click', () => openAnonThread(item.secretCode));
 
       row.append(info, openBtn);
-      anonLettersList.append(row);
+      frag.append(row);
     }
+    anonLettersList.replaceChildren(frag);
   } catch (err) {
     anonInboxStatus.className = 'error';
     anonInboxStatus.textContent = err.message;
@@ -307,13 +311,17 @@ async function refreshOpenAnonThreadInPlace() {
   } catch {}
 }
 
-window.addEventListener('nyt:realtime-update', async (event) => {
+let anonRealtimeTimer = null;
+
+window.addEventListener('nyt:realtime-update', (event) => {
   const detail = event.detail || {};
-  await loadDeviceInbox();
-  if (activeSecretCode && (!detail.reference || !activeAnonRef || detail.reference === activeAnonRef)) {
-    await refreshOpenAnonThreadInPlace();
-    await loadDeviceInbox();
-  }
+  clearTimeout(anonRealtimeTimer);
+  anonRealtimeTimer = setTimeout(async () => {
+    if (activeSecretCode && (!detail.reference || !activeAnonRef || detail.reference === activeAnonRef)) {
+      await refreshOpenAnonThreadInPlace();
+    }
+    await loadDeviceInbox({ silent: true });
+  }, 120);
 });
 
 ensureCsrf().then(loadDeviceInbox);

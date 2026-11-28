@@ -1047,6 +1047,18 @@ describe('Ngôi nhà yêu thương N-layer integration tests', () => {
     assert.equal(anonStaffReply.status, 201);
     await anonStream.waitForEvent((e) => e.event === 'update' && e.data.type === 'staff_replied' && e.data.reference === anonReference);
 
+    // First open marks student reply read; second open (already read) must NOT re-emit staff_read ping-pong events
+    const firstOpenRes = await adminClient.request(`/api/admin/letters/${letterId}`);
+    assert.equal(firstOpenRes.status, 200);
+    await new Promise((r) => setTimeout(r, 80));
+
+    const beforeReopenCount = studentStream.events.filter((e) => e.event === 'update' && e.data.type === 'staff_read').length;
+    const reopenRes = await adminClient.request(`/api/admin/letters/${letterId}`);
+    assert.equal(reopenRes.status, 200);
+    await new Promise((r) => setTimeout(r, 80));
+    const afterReopenCount = studentStream.events.filter((e) => e.event === 'update' && e.data.type === 'staff_read').length;
+    assert.equal(afterReopenCount, beforeReopenCount);
+
     await Promise.all([adminStream.close(), studentStream.close(), anonStream.close()]);
   });
 });
