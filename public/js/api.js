@@ -109,11 +109,9 @@ function buildDateSeparator(label) {
 function buildMessageRow(item, { groupPos, showSenderName, showAvatar, showReceipt, viewerRole }) {
   const isStaffViewer = viewerRole === 'staff';
   const row = document.createElement('div');
-  if (item.isInternal) {
-    row.className = 'msg-row is-internal';
-  } else {
-    row.className = `msg-row ${item.isMine ? 'is-me' : 'is-other'} is-group-${groupPos}${item.isInitial ? ' is-initial-letter' : ''}`;
-  }
+  row.className = item.isInternal
+    ? 'msg-row is-internal'
+    : `msg-row ${item.isMine ? 'is-me' : 'is-other'} is-group-${groupPos}`;
 
   if (item.isInternal) {
     const bubble = document.createElement('div');
@@ -146,8 +144,7 @@ function buildMessageRow(item, { groupPos, showSenderName, showAvatar, showRecei
   if (!item.isMine) {
     const avatar = document.createElement('div');
     if (showAvatar) {
-      const roleClass = item.senderType === 'staff' ? 'is-staff' : 'is-student';
-      avatar.className = `msg-avatar ${roleClass}`;
+      avatar.className = 'msg-avatar';
       avatar.textContent = getAvatarLabel(item.senderLabel, item.senderType);
     } else {
       avatar.className = 'msg-avatar is-spacer';
@@ -162,24 +159,20 @@ function buildMessageRow(item, { groupPos, showSenderName, showAvatar, showRecei
   if (item.isInitial) {
     const tag = document.createElement('span');
     tag.className = 'msg-initial-tag';
-    tag.textContent = 'Thư chia sẻ ban đầu';
+    tag.textContent = 'Thư ban đầu';
     bubble.appendChild(tag);
   }
-
-  const contentWrap = document.createElement('div');
-  contentWrap.className = 'msg-content';
 
   const bodyEl = document.createElement('div');
   bodyEl.className = 'msg-body';
   bodyEl.textContent = item.body;
-  contentWrap.appendChild(bodyEl);
+  bubble.appendChild(bodyEl);
 
   const timeEl = document.createElement('span');
   timeEl.className = 'msg-time';
   timeEl.textContent = formatShortTime(item.createdAt);
-  contentWrap.appendChild(timeEl);
+  bubble.appendChild(timeEl);
 
-  bubble.appendChild(contentWrap);
   line.appendChild(bubble);
   row.appendChild(line);
 
@@ -237,16 +230,6 @@ export function renderTimeline(
     container.append(loadBar);
   }
 
-  const scrollBottomBtn = document.createElement('button');
-  scrollBottomBtn.type = 'button';
-  scrollBottomBtn.className = 'timeline-scroll-bottom hidden';
-  scrollBottomBtn.title = 'Cuộn xuống tin mới nhất';
-  scrollBottomBtn.setAttribute('aria-label', 'Cuộn xuống tin mới nhất');
-  scrollBottomBtn.textContent = '↓';
-  scrollBottomBtn.addEventListener('click', () => {
-    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
-  });
-
   function normalizeItems() {
     const list = [];
     if (!hasOlder && initialLetter && initialLetter.body) {
@@ -279,11 +262,6 @@ export function renderTimeline(
     return list;
   }
 
-  function updateScrollBtnVisibility() {
-    const distFromBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
-    scrollBottomBtn.classList.toggle('hidden', distFromBottom <= 160);
-  }
-
   function rebuildContent() {
     while (container.lastChild && container.lastChild !== loadBar) {
       container.removeChild(container.lastChild);
@@ -294,7 +272,7 @@ export function renderTimeline(
       const empty = document.createElement('p');
       empty.className = 'muted';
       empty.style.textAlign = 'center';
-      empty.style.padding = '28px 0';
+      empty.style.padding = '24px 0';
       empty.textContent = 'Chưa có tin nhắn trao đổi thêm.';
       container.append(empty);
       return;
@@ -341,16 +319,23 @@ export function renderTimeline(
       );
     }
 
-    frag.append(scrollBottomBtn);
     container.append(frag);
   }
 
   rebuildContent();
   container.scrollTop = container.scrollHeight;
-  updateScrollBtnVisibility();
+
+  if (!hasOlder) return;
+
+  const detachScroll = () => {
+    if (typeof container._timelineCleanup === 'function') {
+      container._timelineCleanup();
+      container._timelineCleanup = null;
+    }
+  };
 
   const loadOlder = async () => {
-    if (!hasOlder || isLoading || !cursor) return;
+    if (isLoading || !hasOlder || !cursor) return;
     isLoading = true;
     loadBtn.disabled = true;
     loadBtn.textContent = 'Đang tải tin nhắn cũ...';
@@ -374,13 +359,13 @@ export function renderTimeline(
       if (!hasOlder && loadBar?.parentNode === container) {
         loadBar.remove();
         loadBar = null;
+        detachScroll();
       }
 
       rebuildContent();
 
       // Keep the reader anchored cleanly on the message they were viewing.
       container.scrollTop = prevTop + (container.scrollHeight - prevHeight);
-      updateScrollBtnVisibility();
     } catch {
       if (loadBtn) loadBtn.textContent = 'Thử tải lại tin cũ';
     } finally {
@@ -393,15 +378,12 @@ export function renderTimeline(
   };
 
   const onScroll = () => {
-    updateScrollBtnVisibility();
-    if (hasOlder && container.scrollTop <= 48) {
+    if (container.scrollTop <= 48) {
       loadOlder();
     }
   };
 
-  if (loadBtn) {
-    loadBtn.addEventListener('click', loadOlder);
-  }
+  loadBtn.addEventListener('click', loadOlder);
   container.addEventListener('scroll', onScroll, { passive: true });
   container._timelineCleanup = () => container.removeEventListener('scroll', onScroll);
 }

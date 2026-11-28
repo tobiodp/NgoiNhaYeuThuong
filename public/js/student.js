@@ -1,6 +1,5 @@
-import { API_ENDPOINTS, STATUS_LABELS, UI_LABELS } from './constants.js';
-import { apiRequest, ensureCsrf, formatShortTime, formatTime, renderTimeline } from './api.js';
-import { playNotificationChime, testNotificationChime } from './notif-sound.js';
+import { API_ENDPOINTS, PRIORITY_LABELS, STATUS_LABELS, UI_LABELS } from './constants.js';
+import { apiRequest, ensureCsrf, formatTime, renderTimeline } from './api.js';
 
 const dashboard = document.getElementById('studentDashboard');
 
@@ -10,13 +9,11 @@ const refreshBtn = document.getElementById('studentRefreshBtn');
 const logoutBtn = document.getElementById('studentLogoutBtn');
 const inboxGrid = document.getElementById('studentInboxGrid');
 const listBox = document.getElementById('studentLettersList');
-const emptyStage = document.getElementById('studentEmptyStage');
 const detailPanel = document.getElementById('studentDetailPanel');
 const detailTitle = document.getElementById('studentDetailTitle');
 const detailMeta = document.getElementById('studentDetailMeta');
 const detailBody = document.getElementById('studentDetailBody');
 const detailMessages = document.getElementById('studentDetailMessages');
-const chatSoundBtn = document.getElementById('studentChatSoundBtn');
 const closeDetailBtn = document.getElementById('studentCloseDetailBtn');
 const deleteBtn = document.getElementById('studentDeleteBtn');
 const replyForm = document.getElementById('studentReplyForm');
@@ -25,40 +22,11 @@ const replyStatus = document.getElementById('studentReplyStatus');
 
 let activeLetterId = null;
 let activeInitialLetter = null;
-let lastSeenStaffMsgId = null;
-let cachedLetters = [];
-
-function getCategoryInitials(category) {
-  const words = String(category || 'CS')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (words.length >= 2) {
-    return (words[0][0] + words[1][0]).toUpperCase();
-  }
-  return (words[0] || 'CS').slice(0, 2).toUpperCase();
-}
-
-function getLatestStaffMessageId(messages) {
-  for (let i = (messages || []).length - 1; i >= 0; i -= 1) {
-    if (messages[i].senderType === 'staff') {
-      return messages[i].id || `${messages[i].createdAt}:${messages[i].body?.slice(0, 12)}`;
-    }
-  }
-  return null;
-}
-
-function autoResizeInput(textarea) {
-  if (!textarea) return;
-  textarea.style.height = 'auto';
-  const next = Math.min(120, Math.max(40, textarea.scrollHeight));
-  textarea.style.height = `${next}px`;
-}
 
 function showStudentDashboard(user) {
   const displayName = user.nickname || user.username;
   dashboard?.classList.remove('hidden');
-  studentWho.textContent = `${displayName} (@${user.username})`;
+  studentWho.textContent = `Xin chào ${displayName} (@${user.username})`;
   if (studentNavLink) {
     const labelSpan = studentNavLink.querySelector('span');
     if (labelSpan) {
@@ -74,122 +42,94 @@ function showStudentDashboard(user) {
   }
 }
 
-function setThreadVisible(visible) {
-  detailPanel?.classList.toggle('hidden', !visible);
-  emptyStage?.classList.toggle('hidden', visible);
-  inboxGrid?.classList.toggle('has-open-thread', visible);
-}
-
 function closeThreadPanel() {
   activeLetterId = null;
   activeInitialLetter = null;
-  lastSeenStaffMsgId = null;
-  setThreadVisible(false);
-  listBox?.querySelectorAll('.conv-item.is-selected').forEach((el) => el.classList.remove('is-selected'));
-}
-
-function formatThreadSubtitle(letter) {
-  const parts = [STATUS_LABELS[letter.status] || letter.status];
-  if (letter.isAnonymous) parts.push('Ẩn danh');
-  if (letter.staffReadAt) {
-    parts.push(`Thầy/Cô đã xem ${formatShortTime(letter.staffReadAt)}`);
-  } else {
-    parts.push('Đã gửi tới hộp thư');
-  }
-  return parts.join(' · ');
+  detailPanel?.classList.add('hidden');
+  inboxGrid?.classList.remove('has-open-thread');
+  listBox?.querySelectorAll('.letter-item.is-selected').forEach((el) => el.classList.remove('is-selected'));
 }
 
 async function loadLetters({ silent = false } = {}) {
   if (!silent && !listBox.children.length) {
-    listBox.innerHTML = `<p class="muted" style="padding:14px">${UI_LABELS.LOADING}</p>`;
+    listBox.textContent = UI_LABELS.LOADING;
   }
   try {
     const data = await apiRequest(API_ENDPOINTS.STUDENT_LETTERS);
-    cachedLetters = data.letters || [];
-    if (!cachedLetters.length) {
-      listBox.innerHTML = '<p class="muted" style="padding:14px">Em chưa gửi bài chia sẻ nào từ tài khoản này.</p>';
-      return cachedLetters;
+    if (!data.letters.length) {
+      listBox.textContent = 'Em chưa gửi bài chia sẻ nào từ tài khoản này.';
+      return;
     }
 
     const frag = document.createDocumentFragment();
-    for (const item of cachedLetters) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = `conv-item ${item.priority === 'urgent' ? 'is-urgent' : ''} ${item.unreadStaffReplies > 0 ? 'is-unread' : ''}`.trim();
+    for (const item of data.letters) {
+      const row = document.createElement('div');
+      row.className = `letter-item ${item.priority === 'urgent' ? 'is-urgent' : ''} ${item.unreadStaffReplies > 0 ? 'is-unread' : ''}`.trim();
       if (item.id === activeLetterId) {
-        btn.classList.add('is-selected');
+        row.classList.add('is-selected');
       }
 
-      const avatar = document.createElement('div');
-      avatar.className = `conv-avatar ${item.priority === 'urgent' ? 'is-urgent' : ''}`.trim();
-      avatar.textContent = getCategoryInitials(item.category);
-
-      const main = document.createElement('div');
-      main.className = 'conv-main';
-
-      const topRow = document.createElement('div');
-      topRow.className = 'conv-top';
-
+      const info = document.createElement('div');
       const title = document.createElement('strong');
       title.textContent = item.category;
-
-      const timeEl = document.createElement('span');
-      timeEl.className = 'conv-time';
-      timeEl.textContent = formatShortTime(item.lastStaffReplyAt || item.staffReadAt || item.createdAt);
-
-      topRow.append(title, timeEl);
-
-      const subRow = document.createElement('div');
-      subRow.className = 'conv-bottom';
-
-      const preview = document.createElement('span');
-      preview.className = 'conv-sub';
-      const replyLabel = item.replyCount > 0 ? `${item.replyCount} tin nhắn` : 'Thư mới';
-      preview.textContent = `${STATUS_LABELS[item.status] || item.status} · ${replyLabel}`;
-
-      subRow.append(preview);
-
       if (item.unreadStaffReplies > 0) {
-        const unread = document.createElement('span');
-        unread.className = 'conv-unread-pill';
-        unread.textContent = `+${item.unreadStaffReplies}`;
-        subRow.append(unread);
-      } else if (item.priority === 'urgent') {
-        const urgentPill = document.createElement('span');
-        urgentPill.className = 'conv-urgent-pill';
-        urgentPill.textContent = 'Ưu tiên';
-        subRow.append(urgentPill);
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-urgent';
+        badge.textContent = `🔔 ${item.unreadStaffReplies} phản hồi mới`;
+        badge.style.marginLeft = '8px';
+        title.append(badge);
       } else if (item.staffReadAt) {
-        const seen = document.createElement('span');
-        seen.className = 'conv-seen-tick';
-        seen.textContent = '✓✓';
-        seen.title = `Thầy/Cô đã đọc lúc ${formatTime(item.staffReadAt)}`;
-        subRow.append(seen);
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-success';
+        badge.textContent = '👁️ Thầy/Cô đã đọc';
+        badge.style.marginLeft = '8px';
+        title.append(badge);
+      } else {
+        const badge = document.createElement('span');
+        badge.className = 'badge badge-neutral';
+        badge.textContent = '✓ Đã gửi';
+        badge.style.marginLeft = '8px';
+        title.append(badge);
       }
+      const meta = document.createElement('small');
+      meta.textContent = `${formatTime(item.createdAt)} · ${STATUS_LABELS[item.status] || item.status} · ${item.replyCount} phản hồi`;
+      info.append(title, meta);
 
-      main.append(topRow, subRow);
-      btn.append(avatar, main);
-      btn.addEventListener('click', () => openLetter(item.id));
-      frag.append(btn);
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.textContent = item.id === activeLetterId ? 'Đang mở' : 'Xem trao đổi';
+      openBtn.addEventListener('click', () => {
+        if (item.id === activeLetterId) {
+          closeThreadPanel();
+          openBtn.textContent = 'Xem trao đổi';
+        } else {
+          openLetter(item.id);
+        }
+      });
+
+      row.append(info, openBtn);
+      frag.append(row);
     }
     listBox.replaceChildren(frag);
-    return cachedLetters;
   } catch (err) {
-    listBox.innerHTML = `<p class="error" style="padding:14px">${err.message}</p>`;
-    return [];
+    listBox.textContent = err.message;
   }
 }
 
 async function openLetter(id) {
   activeLetterId = id;
-  setThreadVisible(true);
+  inboxGrid?.classList.add('has-open-thread');
+  detailPanel.classList.remove('hidden');
   replyStatus.textContent = '';
 
   try {
     const data = await apiRequest(`${API_ENDPOINTS.STUDENT_LETTERS}/${id}`);
     const letter = data.letter;
     detailTitle.textContent = letter.category;
-    detailMeta.textContent = formatThreadSubtitle(letter);
+    const receiptText = letter.staffReadAt
+      ? `👁️ Thầy/Cô đã tiếp nhận & đọc (${formatTime(letter.staffReadAt)})`
+      : '✓ Đã gửi tới hộp thư';
+    detailMeta.textContent = `${formatTime(letter.createdAt)} · ${STATUS_LABELS[letter.status] || letter.status} · ${PRIORITY_LABELS[letter.priority] || letter.priority} · ${letter.isAnonymous ? 'Ẩn danh biệt danh' : 'Hiện biệt danh'} · ${receiptText}`;
     detailBody.classList.add('hidden');
     activeInitialLetter = {
       senderLabel: 'Em',
@@ -197,8 +137,6 @@ async function openLetter(id) {
       createdAt: letter.createdAt,
       readAt: letter.staffReadAt || null
     };
-    lastSeenStaffMsgId = getLatestStaffMessageId(letter.messages);
-
     renderTimeline(detailMessages, letter.messages, {
       viewerRole: 'student',
       initialLetter: activeInitialLetter,
@@ -215,24 +153,10 @@ async function openLetter(id) {
   }
 }
 
-chatSoundBtn?.addEventListener('click', () => {
-  testNotificationChime();
-});
-
-replyInput?.addEventListener('input', () => autoResizeInput(replyInput));
-replyInput?.addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing && event.keyCode !== 229) {
-    event.preventDefault();
-    if (replyInput.value.trim()) {
-      replyForm?.requestSubmit();
-    }
-  }
-});
-
 replyForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (!activeLetterId || !replyInput.value.trim()) return;
-  replyStatus.className = 'chat-dock-status muted';
+  if (!activeLetterId) return;
+  replyStatus.className = 'muted';
   replyStatus.textContent = UI_LABELS.SENDING;
 
   try {
@@ -241,7 +165,6 @@ replyForm?.addEventListener('submit', async (event) => {
       body: JSON.stringify({ message: replyInput.value })
     });
     replyInput.value = '';
-    replyInput.style.height = '';
     renderTimeline(detailMessages, res.messages, {
       viewerRole: 'student',
       initialLetter: activeInitialLetter,
@@ -250,11 +173,12 @@ replyForm?.addEventListener('submit', async (event) => {
       onLoadMore: (beforeId) =>
         apiRequest(`${API_ENDPOINTS.STUDENT_LETTERS}/${encodeURIComponent(activeLetterId)}/messages?beforeId=${encodeURIComponent(beforeId)}`)
     });
-    replyStatus.textContent = '';
+    replyStatus.className = 'success';
+    replyStatus.textContent = 'Đã gửi phản hồi.';
     await loadLetters({ silent: true });
     window.dispatchEvent(new CustomEvent('nyt:student-notif-refresh'));
   } catch (err) {
-    replyStatus.className = 'chat-dock-status error';
+    replyStatus.className = 'error';
     replyStatus.textContent = err.message;
   }
 });
@@ -273,7 +197,7 @@ deleteBtn?.addEventListener('click', async () => {
     await loadLetters({ silent: true });
     window.dispatchEvent(new CustomEvent('nyt:student-notif-refresh'));
   } catch (err) {
-    replyStatus.className = 'chat-dock-status error';
+    replyStatus.className = 'error';
     replyStatus.textContent = err.message;
   }
 });
@@ -291,13 +215,10 @@ async function refreshOpenStudentThreadInPlace() {
     const letter = data.letter;
     if (!letter) return;
 
-    const latestStaffId = getLatestStaffMessageId(letter.messages);
-    if (latestStaffId && latestStaffId !== lastSeenStaffMsgId) {
-      lastSeenStaffMsgId = latestStaffId;
-      playNotificationChime();
-    }
-
-    detailMeta.textContent = formatThreadSubtitle(letter);
+    const receiptText = letter.staffReadAt
+      ? `👁️ Thầy/Cô đã tiếp nhận & đọc (${formatTime(letter.staffReadAt)})`
+      : '✓ Đã gửi tới hộp thư';
+    detailMeta.textContent = `${formatTime(letter.createdAt)} · ${STATUS_LABELS[letter.status] || letter.status} · ${PRIORITY_LABELS[letter.priority] || letter.priority} · ${letter.isAnonymous ? 'Ẩn danh biệt danh' : 'Hiện biệt danh'} · ${receiptText}`;
 
     activeInitialLetter = {
       senderLabel: 'Em',
@@ -329,7 +250,7 @@ window.addEventListener('nyt:realtime-update', (event) => {
   }, 120);
 });
 
-refreshBtn?.addEventListener('click', () => loadLetters());
+refreshBtn?.addEventListener('click', loadLetters);
 logoutBtn?.addEventListener('click', async () => {
   try {
     await apiRequest(API_ENDPOINTS.AUTH_LOGOUT, { method: 'POST', body: '{}' });
@@ -350,10 +271,7 @@ async function bootstrap() {
       return;
     }
     showStudentDashboard(me.user);
-    const letters = await loadLetters();
-    if (window.innerWidth > 860 && !activeLetterId && letters.length > 0) {
-      await openLetter(letters[0].id);
-    }
+    await loadLetters();
   } catch {
     window.location.href = '/login';
   }

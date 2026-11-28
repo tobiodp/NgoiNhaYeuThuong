@@ -9,7 +9,7 @@ textarea {
   transition: background-color 0.4s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
-:root[data-mood="overwhelmed"] button:not(.btn-secondary):not(.tab-btn):not(.track-btn):not(.chip-btn):not(.bg-toggle-btn):not(.mood-switch-btn):not(.folder-btn):not(.thread-card):not(.notif-bell-btn):not(.notif-item):not(.mascot-sticker-btn):not(.btn-danger):not(.sticker-btn):not(.cal-cell):not(.cselect-trigger):not(.cselect-option):not(.conv-item):not(.chat-icon-btn):not(.sound-test-btn):not(.sound-toggle-btn):not(.timeline-scroll-bottom):not(.quick-reply-trigger):not(.quick-reply-item),
+:root[data-mood="overwhelmed"] button:not(.btn-secondary):not(.tab-btn):not(.track-btn):not(.chip-btn):not(.bg-toggle-btn):not(.mood-switch-btn):not(.folder-btn):not(.thread-card):not(.notif-bell-btn):not(.notif-item):not(.mascot-sticker-btn):not(.btn-danger):not(.sticker-btn):not(.cal-cell):not(.cselect-trigger):not(.cselect-option),
 :root[data-mood="overwhelmed"] .btn-link,
 :root[data-mood="overwhelmed"] .tab-btn.is-active {
   color: #ffffff;

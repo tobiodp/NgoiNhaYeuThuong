@@ -1,13 +1,12 @@
 import { API_ENDPOINTS, STATUS_LABELS } from './constants.js';
 import { apiRequest, formatTime } from './api.js';
 import { getSavedAnonCodes } from './anon-inbox.js';
-import { isNotifSoundEnabled, playNotificationChime, showMessageToast, testNotificationChime, toggleNotifSound } from './notif-sound.js';
+import { isNotifSoundEnabled, playNotificationChime, showMessageToast, toggleNotifSound } from './notif-sound.js';
 
 const bellBtn = document.getElementById('studentHeaderBell');
 const bellCount = document.getElementById('studentBellCount');
 const popover = document.getElementById('studentNotifPopover');
 const notifList = document.getElementById('studentNotifList');
-const soundTestBtn = document.getElementById('studentSoundTestBtn');
 const soundToggleBtn = document.getElementById('studentSoundToggleBtn');
 
 const baseTitle = document.title;
@@ -69,12 +68,6 @@ function renderSoundButton() {
   soundToggleBtn.textContent = enabled ? '🔔 Âm báo: Bật' : '🔕 Âm báo: Tắt';
   soundToggleBtn.classList.toggle('is-muted', !enabled);
 }
-
-soundTestBtn?.addEventListener('click', (event) => {
-  event.stopPropagation();
-  testNotificationChime();
-  renderSoundButton();
-});
 
 soundToggleBtn?.addEventListener('click', (event) => {
   event.stopPropagation();
