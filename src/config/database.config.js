@@ -1,4 +1,3 @@
-import Database from 'better-sqlite3';
 import pg from 'pg';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -252,6 +251,7 @@ if (envConfig.dbClient === 'postgres') {
     }
   };
 } else {
+  const { default: Database } = await import('better-sqlite3');
   const dbFile = envConfig.databaseFile === ':memory:'
     ? ':memory:'
     : path.resolve(envConfig.databaseFile);

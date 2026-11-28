@@ -1,7 +1,6 @@
 import express from 'express';
 import expressLayouts from 'express-ejs-layouts';
 import session from 'express-session';
-import SQLiteStoreFactory from 'connect-sqlite3';
 import connectPgSimple from 'connect-pg-simple';
 import helmet from 'helmet';
 import fs from 'node:fs';
@@ -21,6 +20,10 @@ import { errorHandler, notFoundHandler } from './middlewares/error.middleware.js
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+const SQLiteStoreFactory = (!db.isPostgres && envConfig.sessionDbFile !== ':memory:')
+  ? (await import('connect-sqlite3')).default
+  : null;
+
 function createSessionStore() {
   if (db.isPostgres && pgPool) {
     const PgStore = connectPgSimple(session);
@@ -30,7 +33,7 @@ function createSessionStore() {
       createTableIfMissing: true
     });
   }
-  if (envConfig.sessionDbFile === ':memory:') {
+  if (envConfig.sessionDbFile === ':memory:' || !SQLiteStoreFactory) {
     return undefined;
   }
   const SQLiteStore = SQLiteStoreFactory(session);
