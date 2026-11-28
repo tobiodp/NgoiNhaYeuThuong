@@ -1976,7 +1976,7 @@ button.sound-toggle-btn.is-muted {
 
 .podcast-player-stage {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   gap: 16px;
   align-items: center;
   padding: 14px;
@@ -1987,8 +1987,8 @@ button.sound-toggle-btn.is-muted {
 }
 
 .podcast-mini-frame {
-  width: 240px;
-  height: 135px;
+  width: 280px;
+  height: 158px;
   border-radius: 10px;
   overflow: hidden;
   background: #0f172a;
@@ -2115,8 +2115,9 @@ button.sound-toggle-btn.is-muted {
   }
   .podcast-mini-frame {
     width: 100%;
-    max-width: 320px;
+    max-width: 100%;
     aspect-ratio: 16 / 9;
+    min-height: 200px;
     height: auto;
   }
   .podcast-grid {

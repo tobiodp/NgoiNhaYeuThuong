@@ -79,7 +79,7 @@ export function createApp() {
         formAction: ["'self'"]
       }
     },
-    referrerPolicy: { policy: 'no-referrer' }
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
   }));
 
   app.use(express.json({ limit: VALIDATION_LIMITS.JSON_BODY_LIMIT, type: 'application/json' }));

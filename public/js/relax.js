@@ -71,14 +71,17 @@ function openPodcastEpisode(btn) {
     el.classList.toggle('is-selected', el === btn);
   });
 
-  if (podcastIframe) {
-    podcastIframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&modestbranding=1`;
-  }
   if (podcastNowTitle) podcastNowTitle.textContent = title;
   if (podcastNowSub) podcastNowSub.textContent = subtitle;
   if (podcastNowTag) podcastNowTag.textContent = tag || 'Đang phát';
 
   podcastPlayerStage?.classList.remove('hidden');
+
+  if (podcastIframe) {
+    const origin = encodeURIComponent(window.location.origin);
+    podcastIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?playsinline=1&rel=0&enablejsapi=1&origin=${origin}&widget_referrer=${origin}`;
+  }
+
   podcastPlayerStage?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
