@@ -105,8 +105,11 @@ export function createApp() {
   });
 
   app.use(express.static(path.join(ROOT_DIR, 'public'), {
-    etag: false,
-    maxAge: envConfig.isProd ? '1h' : 0
+    etag: true,
+    maxAge: 0,
+    setHeaders(res) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
   }));
 
   app.use(routes);

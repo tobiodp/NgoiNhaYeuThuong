@@ -12,6 +12,7 @@ const soundToggleBtn = document.getElementById('studentSoundToggleBtn');
 const baseTitle = document.title;
 let notifEventSource = null;
 let currentStreamKey = '';
+let lastUnreadCount = null;
 
 function closeRealtimeStream() {
   if (notifEventSource) {
@@ -108,6 +109,10 @@ async function fetchNotifications() {
   }
 
   const totalUnread = items.reduce((sum, item) => sum + (item.unreadStaffReplies || 0), 0);
+  if (lastUnreadCount !== null && totalUnread > lastUnreadCount) {
+    playNotificationChime();
+  }
+  lastUnreadCount = totalUnread;
 
   if (bellCount) {
     bellCount.textContent = totalUnread > 99 ? '99+' : String(totalUnread);

@@ -47,6 +47,7 @@ let searchDebounceId = null;
 let adminEventSource = null;
 let realtimeRefreshTimer = null;
 let activeThreadState = null;
+let lastUnreadTotal = null;
 
 const BASE_TITLE = 'Quản trị | Ngôi nhà yêu thương';
 
@@ -109,6 +110,10 @@ async function loadInboxSummary() {
     });
 
     const unreadTotal = counters.unread || 0;
+    if (lastUnreadTotal !== null && unreadTotal > lastUnreadTotal) {
+      playNotificationChime({ urgent: (counters.urgent || 0) > 0 });
+    }
+    lastUnreadTotal = unreadTotal;
     if (bellCount) {
       bellCount.textContent = unreadTotal > 99 ? '99+' : String(unreadTotal);
     }
