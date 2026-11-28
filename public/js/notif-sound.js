@@ -39,7 +39,7 @@ function ensureAudioContext() {
 
 function fetchRawWav() {
   if (!rawWavPromise && typeof fetch === 'function') {
-    rawWavPromise = fetch('/audio/notify.wav')
+    rawWavPromise = fetch('/audio/notify.wav?v=20261128')
       .then((res) => (res.ok ? res.arrayBuffer() : null))
       .catch(() => null);
   }
@@ -149,7 +149,7 @@ function playHtmlAudioFallback() {
     return;
   }
   try {
-    const audio = new Audio('/audio/notify.wav');
+    const audio = new Audio('/audio/notify.wav?v=20261128');
     audio.volume = 1.0;
     const p = audio.play();
     if (p && typeof p.catch === 'function') {

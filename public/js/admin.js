@@ -7,8 +7,8 @@ import {
   STATUS_LABELS,
   UI_LABELS
 } from './constants.js';
-import { apiRequest, ensureCsrf, formatShortTime, formatTime, renderTimeline } from './api.js';
-import { isNotifSoundEnabled, playNotificationChime, showMessageToast, testNotificationChime, toggleNotifSound } from './notif-sound.js';
+import { apiRequest, ensureCsrf, formatShortTime, formatTime, renderTimeline } from './api.js?v=20261128';
+import { isNotifSoundEnabled, playNotificationChime, showMessageToast, testNotificationChime, toggleNotifSound } from './notif-sound.js?v=20261128';
 
 const dashboard = document.getElementById('dashboard');
 const whoEl = document.getElementById('who');

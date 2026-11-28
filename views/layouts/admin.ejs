@@ -3,14 +3,14 @@
 <%- include('../partials/head') %>
 <body class="admin-body">
   <%- include('../partials/icons-sprite') %>
-  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/admin.css?v=<%= assetVersion %>">
   <%- include('../partials/admin-header') %>
   <main class="container admin-main">
     <%- body %>
   </main>
-  <script type="module" src="/js/custom-select.js"></script>
+  <script type="module" src="/js/custom-select.js?v=<%= assetVersion %>"></script>
   <% if (typeof pageScript !== 'undefined' && pageScript) { %>
-    <script type="module" src="<%= pageScript %>"></script>
+    <script type="module" src="<%= pageScript %>?v=<%= assetVersion %>"></script>
   <% } %>
 </body>
 </html>

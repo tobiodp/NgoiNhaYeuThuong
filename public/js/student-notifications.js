@@ -1,7 +1,7 @@
 import { API_ENDPOINTS, STATUS_LABELS } from './constants.js';
-import { apiRequest, formatTime } from './api.js';
+import { apiRequest, formatTime } from './api.js?v=20261128';
 import { getSavedAnonCodes } from './anon-inbox.js';
-import { isNotifSoundEnabled, playNotificationChime, showMessageToast, testNotificationChime, toggleNotifSound } from './notif-sound.js';
+import { isNotifSoundEnabled, playNotificationChime, showMessageToast, testNotificationChime, toggleNotifSound } from './notif-sound.js?v=20261128';
 
 const bellBtn = document.getElementById('studentHeaderBell');
 const bellCount = document.getElementById('studentBellCount');

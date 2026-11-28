@@ -19,6 +19,7 @@ import { errorHandler, notFoundHandler } from './middlewares/error.middleware.js
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
+const ASSET_VERSION = (process.env.RENDER_GIT_COMMIT || '').slice(0, 8) || Date.now().toString(36);
 
 const SQLiteStoreFactory = (!db.isPostgres && envConfig.sessionDbFile !== ':memory:')
   ? (await import('connect-sqlite3')).default
@@ -105,12 +106,18 @@ export function createApp() {
   });
 
   app.use(express.static(path.join(ROOT_DIR, 'public'), {
-    etag: true,
+    etag: false,
     maxAge: 0,
     setHeaders(res) {
-      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
     }
   }));
+
+  app.use((_req, res, next) => {
+    res.locals.assetVersion = ASSET_VERSION;
+    next();
+  });
 
   app.use(routes);
   app.use(notFoundHandler);

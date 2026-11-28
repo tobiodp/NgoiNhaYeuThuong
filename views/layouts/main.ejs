@@ -12,13 +12,13 @@
   </main>
   <%- include('../partials/footer') %>
   <%- include('../partials/quick-exit') %>
-  <script type="module" src="/js/quick-exit.js"></script>
-  <script type="module" src="/js/mood-theme.js"></script>
-  <script type="module" src="/js/ambient-bg.js"></script>
-  <script type="module" src="/js/student-notifications.js"></script>
-  <script type="module" src="/js/custom-select.js"></script>
+  <script type="module" src="/js/quick-exit.js?v=<%= assetVersion %>"></script>
+  <script type="module" src="/js/mood-theme.js?v=<%= assetVersion %>"></script>
+  <script type="module" src="/js/ambient-bg.js?v=<%= assetVersion %>"></script>
+  <script type="module" src="/js/student-notifications.js?v=<%= assetVersion %>"></script>
+  <script type="module" src="/js/custom-select.js?v=<%= assetVersion %>"></script>
   <% if (typeof pageScript !== 'undefined' && pageScript) { %>
-    <script type="module" src="<%= pageScript %>"></script>
+    <script type="module" src="<%= pageScript %>?v=<%= assetVersion %>"></script>
   <% } %>
 </body>
 </html>

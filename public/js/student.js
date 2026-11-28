@@ -1,6 +1,6 @@
 import { API_ENDPOINTS, STATUS_LABELS, UI_LABELS } from './constants.js';
-import { apiRequest, ensureCsrf, formatShortTime, formatTime, renderTimeline } from './api.js';
-import { playNotificationChime, testNotificationChime } from './notif-sound.js';
+import { apiRequest, ensureCsrf, formatShortTime, formatTime, renderTimeline } from './api.js?v=20261128';
+import { playNotificationChime, testNotificationChime } from './notif-sound.js?v=20261128';
 
 const dashboard = document.getElementById('studentDashboard');
 

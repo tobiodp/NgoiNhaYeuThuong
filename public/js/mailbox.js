@@ -1,5 +1,5 @@
 import { API_ENDPOINTS, PRIORITY_LABELS, STATUS_LABELS, UI_LABELS } from './constants.js';
-import { apiRequest, ensureCsrf, formatTime, renderTimeline } from './api.js';
+import { apiRequest, ensureCsrf, formatTime, renderTimeline } from './api.js?v=20261128';
 import { clearSavedAnonCodes, getSavedAnonCodes, saveAnonCode } from './anon-inbox.js';
 
 const form = document.getElementById('letterForm');

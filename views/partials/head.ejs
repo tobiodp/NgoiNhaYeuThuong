@@ -5,12 +5,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;1,500;1,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/layout.css">
-  <link rel="stylesheet" href="/css/components.css">
-  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/tokens.css?v=<%= assetVersion %>">
+  <link rel="stylesheet" href="/css/base.css?v=<%= assetVersion %>">
+  <link rel="stylesheet" href="/css/layout.css?v=<%= assetVersion %>">
+  <link rel="stylesheet" href="/css/components.css?v=<%= assetVersion %>">
+  <link rel="stylesheet" href="/css/animations.css?v=<%= assetVersion %>">
   <% if (typeof extraCss !== 'undefined' && extraCss) { %>
-    <link rel="stylesheet" href="<%= extraCss %>">
+    <link rel="stylesheet" href="<%= extraCss %>?v=<%= assetVersion %>">
   <% } %>
 </head>
