@@ -1,16 +1,16 @@
-<section class="hero hero-compact">
+<section class="hero hero-compact student-hero-compact">
   <span class="tag">
     <svg class="ic ic-sm"><use href="#ic-user"></use></svg>
-    <span>TÀI KHOẢN HỌC SINH</span>
+    <span>HỘP THƯ CÁ NHÂN</span>
   </span>
   <h1>Hộp thư <em>riêng của em</em></h1>
-  <p>Lưu lại toàn bộ chia sẻ, theo dõi phản hồi và trao đổi nhiều lượt cùng thầy cô.</p>
+  <p>Trao đổi trực tiếp, bảo mật và lưu toàn bộ hành trình chia sẻ cùng thầy cô.</p>
 </section>
 
-<section class="card" id="studentDashboard">
-  <div class="dash-head">
-    <div>
-      <h2>Danh sách chia sẻ của em</h2>
+<section class="card messenger-card" id="studentDashboard">
+  <div class="dash-head messenger-shell-head">
+    <div class="messenger-head-identity">
+      <h2>Trò chuyện cùng Thầy/Cô</h2>
       <p id="studentWho" class="muted"></p>
     </div>
     <div class="row-actions">
@@ -18,48 +18,73 @@
         <svg class="ic ic-sm"><use href="#ic-mail"></use></svg>
         <span>Viết chia sẻ mới</span>
       </a>
-      <button type="button" id="studentRefreshBtn" class="btn-secondary">
+      <button type="button" id="studentRefreshBtn" class="btn-secondary btn-sm">
         <svg class="ic ic-sm"><use href="#ic-refresh"></use></svg>
         <span>Làm mới</span>
       </button>
-      <button type="button" id="studentLogoutBtn" class="btn-secondary">
+      <button type="button" id="studentLogoutBtn" class="btn-secondary btn-sm">
         <svg class="ic ic-sm"><use href="#ic-logout"></use></svg>
         <span>Đăng xuất</span>
       </button>
     </div>
   </div>
 
-  <div id="studentInboxGrid" class="student-inbox-grid">
-    <div id="studentLettersList" class="letter-list"></div>
+  <div id="studentInboxGrid" class="student-inbox-grid messenger-app-shell">
+    <aside class="conv-sidebar" aria-label="Danh sách cuộc trò chuyện">
+      <div class="conv-sidebar-head">
+        <span>Cuộc trò chuyện</span>
+      </div>
+      <div id="studentLettersList" class="conv-list"></div>
+    </aside>
 
-    <div id="studentDetailPanel" class="detail-panel hidden">
-      <div class="thread-head">
-        <div>
-          <h3 id="studentDetailTitle"></h3>
-          <p id="studentDetailMeta" class="muted"></p>
+    <div id="studentEmptyStage" class="chat-stage-empty">
+      <div class="chat-empty-inner">
+        <span class="chat-empty-icon" aria-hidden="true">
+          <svg class="ic ic-lg"><use href="#ic-message"></use></svg>
+        </span>
+        <h3>Chọn một cuộc trò chuyện</h3>
+        <p class="muted">Bấm vào lá thư bên trái để đọc phản hồi và nhắn tin trực tiếp với thầy cô.</p>
+      </div>
+    </div>
+
+    <div id="studentDetailPanel" class="detail-panel chat-stage hidden">
+      <div class="chat-stage-head">
+        <div class="chat-stage-peer">
+          <div class="chat-peer-avatar" aria-hidden="true">TC</div>
+          <div class="chat-peer-meta">
+            <h3 id="studentDetailTitle"></h3>
+            <p id="studentDetailMeta" class="muted"></p>
+          </div>
         </div>
-        <div class="row-actions">
-          <button type="button" id="studentCloseDetailBtn" class="btn-secondary">
-            <svg class="ic ic-xs"><use href="#ic-x"></use></svg>
-            <span>Thu gọn</span>
+        <div class="chat-stage-actions">
+          <button type="button" id="studentChatSoundBtn" class="sound-test-btn" title="Nghe thử âm báo tin nhắn">🔔 Thử chuông</button>
+          <button type="button" id="studentCloseDetailBtn" class="chat-icon-btn" title="Đóng khung chat">
+            <svg class="ic ic-sm"><use href="#ic-x"></use></svg>
+            <span class="hide-sm">Thu gọn</span>
           </button>
-          <button type="button" id="studentDeleteBtn" class="btn-danger">
-            <svg class="ic ic-xs"><use href="#ic-trash"></use></svg>
-            <span>Xóa bài viết</span>
+          <button type="button" id="studentDeleteBtn" class="chat-icon-btn is-danger" title="Xóa bài viết" aria-label="Xóa bài viết">
+            <svg class="ic ic-sm"><use href="#ic-trash"></use></svg>
           </button>
         </div>
       </div>
+
       <div id="studentDetailBody" class="detail-body hidden"></div>
       <div id="studentDetailMessages" class="message-timeline"></div>
 
-      <form id="studentReplyForm">
-        <label for="studentReplyInput">Nhắn tiếp với Thầy/Cô</label>
-        <textarea id="studentReplyInput" name="message" rows="3" required placeholder="Nhập phản hồi của em..."></textarea>
-        <button type="submit">
-          <svg class="ic ic-sm"><use href="#ic-send"></use></svg>
-          <span>Gửi phản hồi</span>
-        </button>
-        <p id="studentReplyStatus" role="status"></p>
+      <form id="studentReplyForm" class="chat-dock">
+        <div class="chat-dock-box">
+          <textarea
+            id="studentReplyInput"
+            name="message"
+            rows="1"
+            required
+            placeholder="Nhắn cho Thầy/Cô... (Enter để gửi, Shift+Enter xuống dòng)"
+          ></textarea>
+          <button type="submit" class="chat-send-btn" title="Gửi phản hồi" aria-label="Gửi phản hồi">
+            <svg class="ic ic-sm"><use href="#ic-send"></use></svg>
+          </button>
+        </div>
+        <p id="studentReplyStatus" class="chat-dock-status" role="status"></p>
       </form>
     </div>
   </div>
