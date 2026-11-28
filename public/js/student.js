@@ -1,6 +1,6 @@
 import { API_ENDPOINTS, STATUS_LABELS, UI_LABELS } from './constants.js';
 import { apiRequest, ensureCsrf, formatShortTime, formatTime, renderTimeline } from './api.js?v=20261128';
-import { playNotificationChime, testNotificationChime } from './notif-sound.js?v=20261128';
+import { playNotificationChime } from './notif-sound.js?v=20261128';
 
 const dashboard = document.getElementById('studentDashboard');
 
@@ -16,7 +16,6 @@ const detailTitle = document.getElementById('studentDetailTitle');
 const detailMeta = document.getElementById('studentDetailMeta');
 const detailBody = document.getElementById('studentDetailBody');
 const detailMessages = document.getElementById('studentDetailMessages');
-const chatSoundBtn = document.getElementById('studentChatSoundBtn');
 const closeDetailBtn = document.getElementById('studentCloseDetailBtn');
 const deleteBtn = document.getElementById('studentDeleteBtn');
 const replyForm = document.getElementById('studentReplyForm');
@@ -214,10 +213,6 @@ async function openLetter(id) {
     detailBody.textContent = err.message;
   }
 }
-
-chatSoundBtn?.addEventListener('click', () => {
-  testNotificationChime();
-});
 
 replyInput?.addEventListener('input', () => autoResizeInput(replyInput));
 replyInput?.addEventListener('keydown', (event) => {

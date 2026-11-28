@@ -8,14 +8,13 @@ import {
   UI_LABELS
 } from './constants.js';
 import { apiRequest, ensureCsrf, formatShortTime, formatTime, renderTimeline } from './api.js?v=20261128';
-import { isNotifSoundEnabled, playNotificationChime, showMessageToast, testNotificationChime, toggleNotifSound } from './notif-sound.js?v=20261128';
+import { isNotifSoundEnabled, playNotificationChime, showMessageToast, toggleNotifSound } from './notif-sound.js?v=20261128';
 
 const dashboard = document.getElementById('dashboard');
 const whoEl = document.getElementById('who');
 
 const headerBell = document.getElementById('adminHeaderBell');
 const bellCount = document.getElementById('adminBellCount');
-const adminSoundTestBtn = document.getElementById('adminSoundTestBtn');
 const adminSoundToggleBtn = document.getElementById('adminSoundToggleBtn');
 
 const tabInboxBtn = document.getElementById('tabInboxBtn');
@@ -67,11 +66,6 @@ function renderAdminSoundButton() {
   adminSoundToggleBtn.classList.toggle('is-muted', !enabled);
 }
 
-adminSoundTestBtn?.addEventListener('click', () => {
-  testNotificationChime();
-  renderAdminSoundButton();
-});
-
 adminSoundToggleBtn?.addEventListener('click', () => {
   const enabled = toggleNotifSound();
   renderAdminSoundButton();
@@ -83,7 +77,6 @@ adminSoundToggleBtn?.addEventListener('click', () => {
 function showDashboard() {
   dashboard?.classList.remove('hidden');
   headerBell?.classList.remove('hidden');
-  adminSoundTestBtn?.classList.remove('hidden');
   adminSoundToggleBtn?.classList.remove('hidden');
   renderAdminSoundButton();
   whoEl.textContent = `${currentUser.username} · ${ROLE_LABELS[currentUser.role] || currentUser.role}`;
