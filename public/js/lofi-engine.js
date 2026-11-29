@@ -1,50 +1,89 @@
 import { LOFI_TRACK_IDS } from './constants.js';
 
-const CHORD_PROGRESSIONS = Object.freeze({
-  [LOFI_TRACK_IDS.LOFI_RAIN]: [
-    [174.61, 220.0, 261.63, 329.63], // Fmaj7
-    [164.81, 196.0, 246.94, 293.66], // Em7
-    [146.83, 174.61, 220.0, 261.63], // Dm7
-    [130.81, 164.81, 196.0, 246.94]  // Cmaj7
-  ],
-  [LOFI_TRACK_IDS.LOFI_CAFE]: [
-    [220.0, 261.63, 329.63, 392.0],  // Am7
-    [146.83, 220.0, 261.63, 329.63], // D9sus
-    [196.0, 246.94, 293.66, 369.99], // Gmaj7
-    [130.81, 164.81, 246.94, 293.66] // Cmaj9
-  ]
-});
-
-function createNoiseBuffer(ctx, durationSec = 3) {
-  const sampleRate = ctx.sampleRate;
-  const length = sampleRate * durationSec;
-  const buffer = ctx.createBuffer(1, length, sampleRate);
-  const data = buffer.getChannelData(0);
-  let lastOut = 0;
-
-  for (let i = 0; i < length; i += 1) {
-    const white = Math.random() * 2 - 1;
-    data[i] = (lastOut + 0.04 * white) / 1.04;
-    lastOut = data[i];
-    data[i] *= 2.4;
+/**
+ * Musical compositions for the 4 pure-instrumental tracks (zero rain/ocean noise):
+ * - warm_piano: Warm felt/electric piano chords + gentle upper-register melody
+ * - music_box: Delicate crystalline Ghibli-style music box arpeggios
+ * - kalimba: Warm wooden thumb-piano pentatonic plucks
+ * - acoustic_cafe: Strummed acoustic guitar chords + mellow Rhodes melody & soft bass pulse
+ */
+const TRACK_CONFIGS = Object.freeze({
+  [LOFI_TRACK_IDS.WARM_PIANO]: {
+    stepMs: 420,
+    chords: [
+      [174.61, 220.0, 261.63, 329.63], // Fmaj7
+      [164.81, 196.0, 246.94, 293.66], // Em7
+      [146.83, 174.61, 220.0, 261.63], // Dm7
+      [130.81, 164.81, 196.0, 246.94]  // Cmaj7
+    ],
+    basses: [87.31, 82.41, 73.42, 65.41],
+    melody: [
+      523.25, 0, 659.25, 587.33, 523.25, 0, 440.0, 0,
+      493.88, 0, 587.33, 523.25, 392.0, 0, 493.88, 0,
+      440.0, 0, 523.25, 440.0, 392.0, 0, 349.23, 0,
+      392.0, 0, 493.88, 523.25, 440.0, 0, 392.0, 0
+    ]
+  },
+  [LOFI_TRACK_IDS.MUSIC_BOX]: {
+    stepMs: 380,
+    chords: [
+      [261.63, 329.63, 392.0, 493.88], // Cmaj7
+      [246.94, 293.66, 392.0, 493.88], // G/B
+      [220.0, 261.63, 329.63, 392.0],  // Am7
+      [174.61, 220.0, 261.63, 329.63], // Fmaj7
+      [146.83, 174.61, 220.0, 261.63], // Dm7
+      [196.0, 261.63, 293.66, 349.23]  // G7sus4
+    ],
+    melody: [
+      523.25, 659.25, 783.99, 659.25, 987.77, 783.99, 659.25, 0,
+      493.88, 587.33, 783.99, 587.33, 880.0, 783.99, 587.33, 0,
+      440.0, 523.25, 659.25, 783.99, 659.25, 523.25, 440.0, 0,
+      349.23, 440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 0,
+      293.66, 349.23, 440.0, 523.25, 587.33, 523.25, 440.0, 0,
+      392.0, 523.25, 587.33, 659.25, 587.33, 493.88, 392.0, 0
+    ]
+  },
+  [LOFI_TRACK_IDS.KALIMBA]: {
+    stepMs: 340,
+    chords: [
+      [196.0, 246.94, 293.66, 369.99], // Gmaj7
+      [164.81, 196.0, 246.94, 293.66], // Em7
+      [130.81, 164.81, 196.0, 246.94], // Cmaj7
+      [146.83, 185.0, 220.0, 246.94]   // D6
+    ],
+    pattern: [
+      392.0, 587.33, 493.88, 739.99, 587.33, 493.88, 659.25, 493.88,
+      329.63, 493.88, 392.0, 587.33, 493.88, 392.0, 587.33, 392.0,
+      261.63, 392.0, 329.63, 493.88, 392.0, 329.63, 493.88, 329.63,
+      293.66, 440.0, 369.99, 587.33, 440.0, 369.99, 493.88, 440.0
+    ]
+  },
+  [LOFI_TRACK_IDS.ACOUSTIC_CAFE]: {
+    stepMs: 390,
+    chords: [
+      [220.0, 261.63, 329.63, 493.88], // Am9
+      [146.83, 220.0, 261.63, 329.63], // D9sus
+      [196.0, 246.94, 293.66, 369.99], // Gmaj7
+      [130.81, 164.81, 246.94, 293.66] // Cmaj9
+    ],
+    basses: [110.0, 73.42, 98.0, 65.41],
+    melody: [
+      523.25, 0, 493.88, 440.0, 0, 392.0, 440.0, 0,
+      587.33, 0, 523.25, 440.0, 0, 329.63, 392.0, 0,
+      493.88, 0, 587.33, 493.88, 0, 392.0, 440.0, 0,
+      493.88, 0, 523.25, 493.88, 0, 392.0, 329.63, 0
+    ]
   }
-  return buffer;
-}
+});
 
 export class LofiEngine {
   constructor() {
     this.ctx = null;
     this.musicMaster = null;
-    this.rainMaster = null;
-    this.oceanMaster = null;
-    this.rainSource = null;
-    this.oceanSource = null;
-    this.oceanLfo = null;
     this.stepTimer = null;
     this.playing = false;
-    this.trackId = LOFI_TRACK_IDS.LOFI_RAIN;
+    this.trackId = LOFI_TRACK_IDS.WARM_PIANO;
     this.musicVol = 0.6;
-    this.rainVol = 0.35;
     this.stepIndex = 0;
   }
 
@@ -55,140 +94,253 @@ export class LofiEngine {
 
     this.musicMaster = this.ctx.createGain();
     this.musicMaster.gain.value = this.musicVol;
-    const warmFilter = this.ctx.createBiquadFilter();
-    warmFilter.type = 'lowpass';
-    warmFilter.frequency.value = 1150;
-    warmFilter.Q.value = 0.7;
-    this.musicMaster.connect(warmFilter);
-    warmFilter.connect(this.ctx.destination);
 
-    this.rainMaster = this.ctx.createGain();
-    this.rainMaster.gain.value = 0;
-    const rainFilter = this.ctx.createBiquadFilter();
-    rainFilter.type = 'bandpass';
-    rainFilter.frequency.value = 900;
-    rainFilter.Q.value = 0.5;
-    this.rainMaster.connect(rainFilter);
-    rainFilter.connect(this.ctx.destination);
+    const warmToneFilter = this.ctx.createBiquadFilter();
+    warmToneFilter.type = 'lowpass';
+    warmToneFilter.frequency.value = 2400;
+    warmToneFilter.Q.value = 0.5;
+    this.musicMaster.connect(warmToneFilter);
 
-    this.oceanMaster = this.ctx.createGain();
-    this.oceanMaster.gain.value = 0;
-    const oceanFilter = this.ctx.createBiquadFilter();
-    oceanFilter.type = 'lowpass';
-    oceanFilter.frequency.value = 520;
-    this.oceanMaster.connect(oceanFilter);
-    oceanFilter.connect(this.ctx.destination);
+    // Dry bus
+    warmToneFilter.connect(this.ctx.destination);
+
+    // Gentle room echo tail for cozy warmth
+    const delay = this.ctx.createDelay(1.0);
+    delay.delayTime.value = 0.29;
+    const echoFilter = this.ctx.createBiquadFilter();
+    echoFilter.type = 'lowpass';
+    echoFilter.frequency.value = 1200;
+    const feedback = this.ctx.createGain();
+    feedback.gain.value = 0.24;
+    const wetGain = this.ctx.createGain();
+    wetGain.gain.value = 0.28;
+
+    warmToneFilter.connect(delay);
+    delay.connect(echoFilter);
+    echoFilter.connect(feedback);
+    feedback.connect(delay);
+    echoFilter.connect(wetGain);
+    wetGain.connect(this.ctx.destination);
   }
 
-  _startAmbientLayers() {
-    const buffer = createNoiseBuffer(this.ctx, 4);
+  _playPianoVoice(freq, startTime, durationSec, peakGain = 0.06) {
+    const body = this.ctx.createOscillator();
+    const overtone = this.ctx.createOscillator();
+    const overtoneGain = this.ctx.createGain();
+    const env = this.ctx.createGain();
 
-    if (!this.rainSource) {
-      this.rainSource = this.ctx.createBufferSource();
-      this.rainSource.buffer = buffer;
-      this.rainSource.loop = true;
-      this.rainSource.connect(this.rainMaster);
-      this.rainSource.start();
-    }
+    body.type = 'triangle';
+    body.frequency.setValueAtTime(freq, startTime);
 
-    if (!this.oceanSource) {
-      this.oceanSource = this.ctx.createBufferSource();
-      this.oceanSource.buffer = buffer;
-      this.oceanSource.loop = true;
+    overtone.type = 'sine';
+    overtone.frequency.setValueAtTime(freq * 2, startTime);
+    overtoneGain.gain.setValueAtTime(0.22, startTime);
+    overtoneGain.gain.exponentialRampToValueAtTime(0.01, startTime + Math.min(0.45, durationSec * 0.5));
 
-      const waveGain = this.ctx.createGain();
-      waveGain.gain.value = 0.45;
-      this.oceanLfo = this.ctx.createOscillator();
-      this.oceanLfo.frequency.value = 0.11;
-      const lfoDepth = this.ctx.createGain();
-      lfoDepth.gain.value = 0.38;
-      this.oceanLfo.connect(lfoDepth);
-      lfoDepth.connect(waveGain.gain);
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(peakGain, startTime + 0.045);
+    env.gain.exponentialRampToValueAtTime(0.0008, startTime + durationSec);
 
-      this.oceanSource.connect(waveGain);
-      waveGain.connect(this.oceanMaster);
-      this.oceanLfo.start();
-      this.oceanSource.start();
-    }
+    body.connect(env);
+    overtone.connect(overtoneGain);
+    overtoneGain.connect(env);
+    env.connect(this.musicMaster);
+
+    body.start(startTime);
+    overtone.start(startTime);
+    body.stop(startTime + durationSec + 0.05);
+    overtone.stop(startTime + durationSec + 0.05);
   }
 
-  _playChord(frequencies, durationSec) {
-    const now = this.ctx.currentTime;
-    for (const freq of frequencies) {
+  _playMusicBoxNote(freq, startTime, durationSec = 1.65, peakGain = 0.085) {
+    const bell = this.ctx.createOscillator();
+    const chime = this.ctx.createOscillator();
+    const chimeGain = this.ctx.createGain();
+    const env = this.ctx.createGain();
+
+    bell.type = 'sine';
+    bell.frequency.setValueAtTime(freq, startTime);
+
+    chime.type = 'sine';
+    chime.frequency.setValueAtTime(freq * 3, startTime);
+    chimeGain.gain.setValueAtTime(0.16, startTime);
+    chimeGain.gain.exponentialRampToValueAtTime(0.004, startTime + 0.24);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(peakGain, startTime + 0.008);
+    env.gain.exponentialRampToValueAtTime(0.0008, startTime + durationSec);
+
+    bell.connect(env);
+    chime.connect(chimeGain);
+    chimeGain.connect(env);
+    env.connect(this.musicMaster);
+
+    bell.start(startTime);
+    chime.start(startTime);
+    bell.stop(startTime + durationSec + 0.05);
+    chime.stop(startTime + durationSec + 0.05);
+  }
+
+  _playKalimbaPluck(freq, startTime, durationSec = 1.2, peakGain = 0.095) {
+    const tine = this.ctx.createOscillator();
+    const wood = this.ctx.createOscillator();
+    const woodGain = this.ctx.createGain();
+    const env = this.ctx.createGain();
+
+    tine.type = 'sine';
+    tine.frequency.setValueAtTime(freq, startTime);
+
+    wood.type = 'triangle';
+    wood.frequency.setValueAtTime(freq * 2, startTime);
+    woodGain.gain.setValueAtTime(0.32, startTime);
+    woodGain.gain.exponentialRampToValueAtTime(0.005, startTime + 0.055);
+
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(peakGain, startTime + 0.01);
+    env.gain.exponentialRampToValueAtTime(0.0008, startTime + durationSec);
+
+    tine.connect(env);
+    wood.connect(woodGain);
+    woodGain.connect(env);
+    env.connect(this.musicMaster);
+
+    tine.start(startTime);
+    wood.start(startTime);
+    tine.stop(startTime + durationSec + 0.05);
+    wood.stop(startTime + durationSec + 0.05);
+  }
+
+  _playGuitarStrum(frequencies, startTime, durationSec = 2.2) {
+    frequencies.forEach((freq, idx) => {
+      const noteStart = startTime + idx * 0.024;
       const osc = this.ctx.createOscillator();
-      const subOsc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+      const env = this.ctx.createGain();
 
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      subOsc.type = 'sine';
-      subOsc.frequency.setValueAtTime(freq * 1.002, now);
+      osc.frequency.setValueAtTime(freq, noteStart);
 
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.055, now + 0.18);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1600, noteStart);
+      filter.frequency.exponentialRampToValueAtTime(520, noteStart + durationSec * 0.7);
 
-      osc.connect(gain);
-      subOsc.connect(gain);
-      gain.connect(this.musicMaster);
+      env.gain.setValueAtTime(0.0001, noteStart);
+      env.gain.linearRampToValueAtTime(0.052, noteStart + 0.016);
+      env.gain.exponentialRampToValueAtTime(0.0008, noteStart + durationSec);
 
-      osc.start(now);
-      subOsc.start(now);
-      osc.stop(now + durationSec + 0.05);
-      subOsc.stop(now + durationSec + 0.05);
-    }
+      osc.connect(filter);
+      filter.connect(env);
+      env.connect(this.musicMaster);
+
+      osc.start(noteStart);
+      osc.stop(noteStart + durationSec + 0.06);
+    });
   }
 
-  _playSoftPulse(isAccent) {
-    const now = this.ctx.currentTime;
+  _playWarmBass(freq, startTime, durationSec = 1.6, peakGain = 0.065) {
     const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
+    const env = this.ctx.createGain();
 
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(isAccent ? 98 : 68, now);
-    osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+    osc.frequency.setValueAtTime(freq, startTime);
 
-    gain.gain.setValueAtTime(isAccent ? 0.09 : 0.04, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+    env.gain.setValueAtTime(0.0001, startTime);
+    env.gain.linearRampToValueAtTime(peakGain, startTime + 0.03);
+    env.gain.exponentialRampToValueAtTime(0.0008, startTime + durationSec);
 
-    osc.connect(gain);
-    gain.connect(this.musicMaster);
-    osc.start(now);
-    osc.stop(now + 0.18);
+    osc.connect(env);
+    env.connect(this.musicMaster);
+
+    osc.start(startTime);
+    osc.stop(startTime + durationSec + 0.05);
+  }
+
+  _playSoftWoodTap(startTime, isAccent) {
+    const osc = this.ctx.createOscillator();
+    const env = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(isAccent ? 102 : 76, startTime);
+    osc.frequency.exponentialRampToValueAtTime(42, startTime + 0.09);
+
+    env.gain.setValueAtTime(isAccent ? 0.048 : 0.024, startTime);
+    env.gain.exponentialRampToValueAtTime(0.0008, startTime + 0.11);
+
+    osc.connect(env);
+    env.connect(this.musicMaster);
+    osc.start(startTime);
+    osc.stop(startTime + 0.13);
   }
 
   _tick() {
     if (!this.playing) return;
-    const chords = CHORD_PROGRESSIONS[this.trackId];
-    if (chords) {
-      if (this.stepIndex % 4 === 0) {
-        const chordIdx = Math.floor(this.stepIndex / 4) % chords.length;
-        this._playChord(chords[chordIdx], 3.1);
+    const config = TRACK_CONFIGS[this.trackId] || TRACK_CONFIGS[LOFI_TRACK_IDS.WARM_PIANO];
+    const now = this.ctx.currentTime;
+    const step = this.stepIndex;
+
+    if (this.trackId === LOFI_TRACK_IDS.WARM_PIANO) {
+      if (step % 8 === 0) {
+        const chordIdx = Math.floor(step / 8) % config.chords.length;
+        config.chords[chordIdx].forEach((freq) => this._playPianoVoice(freq, now, 3.1, 0.042));
+        this._playWarmBass(config.basses[chordIdx], now, 2.8, 0.06);
       }
-      this._playSoftPulse(this.stepIndex % 2 === 0);
+      const melFreq = config.melody[step % config.melody.length];
+      if (melFreq) {
+        this._playPianoVoice(melFreq, now, 1.5, 0.068);
+      }
+    } else if (this.trackId === LOFI_TRACK_IDS.MUSIC_BOX) {
+      if (step % 8 === 0) {
+        const chordIdx = Math.floor(step / 8) % config.chords.length;
+        this._playWarmBass(config.chords[chordIdx][0] * 0.5, now, 2.6, 0.04);
+        this._playPianoVoice(config.chords[chordIdx][0], now, 2.5, 0.028);
+      }
+      const noteFreq = config.melody[step % config.melody.length];
+      if (noteFreq) {
+        this._playMusicBoxNote(noteFreq, now, 1.7, 0.075);
+      }
+    } else if (this.trackId === LOFI_TRACK_IDS.KALIMBA) {
+      if (step % 8 === 0) {
+        const chordIdx = Math.floor(step / 8) % config.chords.length;
+        this._playWarmBass(config.chords[chordIdx][0] * 0.5, now, 2.4, 0.048);
+      }
+      const noteFreq = config.pattern[step % config.pattern.length];
+      if (noteFreq) {
+        this._playKalimbaPluck(noteFreq, now, 1.25, 0.088);
+      }
+    } else {
+      // Acoustic Cafe: warm guitar chord strum + Rhodes lead + soft wood pulse
+      if (step % 8 === 0) {
+        const chordIdx = Math.floor(step / 8) % config.chords.length;
+        this._playGuitarStrum(config.chords[chordIdx], now, 2.6);
+        this._playWarmBass(config.basses[chordIdx], now, 2.4, 0.055);
+      }
+      const leadFreq = config.melody[step % config.melody.length];
+      if (leadFreq) {
+        this._playPianoVoice(leadFreq, now, 1.35, 0.052);
+      }
+      if (step % 2 === 0) {
+        this._playSoftWoodTap(now, step % 4 === 0);
+      }
     }
+
     this.stepIndex += 1;
   }
 
+  _scheduleSteps() {
+    clearInterval(this.stepTimer);
+    const config = TRACK_CONFIGS[this.trackId] || TRACK_CONFIGS[LOFI_TRACK_IDS.WARM_PIANO];
+    this._tick();
+    this.stepTimer = setInterval(() => this._tick(), config.stepMs);
+  }
+
   _applyMixLevels() {
-    if (!this.ctx) return;
+    if (!this.ctx || !this.musicMaster) return;
     const now = this.ctx.currentTime;
-    const isOcean = this.trackId === LOFI_TRACK_IDS.OCEAN_CALM;
-    const isPureRain = this.trackId === LOFI_TRACK_IDS.RAIN_WINDOW;
-
-    const musicTarget = this.playing && !isOcean && !isPureRain ? this.musicVol : 0;
-    const oceanTarget = this.playing && isOcean ? this.musicVol * 0.85 : 0;
-    const rainTarget = this.playing
-      ? (isPureRain ? Math.max(this.musicVol, this.rainVol) * 0.75 : this.rainVol * 0.45)
-      : 0;
-
-    this.musicMaster.gain.setTargetAtTime(musicTarget, now, 0.12);
-    this.oceanMaster.gain.setTargetAtTime(oceanTarget, now, 0.25);
-    this.rainMaster.gain.setTargetAtTime(rainTarget, now, 0.2);
+    this.musicMaster.gain.setTargetAtTime(this.playing ? this.musicVol : 0, now, 0.12);
   }
 
   async start(trackId = this.trackId) {
-    this.trackId = trackId;
+    this.trackId = TRACK_CONFIGS[trackId] ? trackId : LOFI_TRACK_IDS.WARM_PIANO;
     this._ensureContext();
     if (this.ctx.state === 'suspended') {
       try {
@@ -201,14 +353,10 @@ export class LofiEngine {
       return { started: false, state: this.ctx.state };
     }
 
-    this._startAmbientLayers();
     this.playing = true;
     this.stepIndex = 0;
     this._applyMixLevels();
-
-    clearInterval(this.stepTimer);
-    this._tick();
-    this.stepTimer = setInterval(() => this._tick(), 820);
+    this._scheduleSteps();
     return { started: true, state: this.ctx.state };
   }
 
@@ -220,21 +368,16 @@ export class LofiEngine {
   }
 
   setTrack(trackId) {
-    this.trackId = trackId;
+    this.trackId = TRACK_CONFIGS[trackId] ? trackId : LOFI_TRACK_IDS.WARM_PIANO;
     this.stepIndex = 0;
     if (this.playing) {
       this._applyMixLevels();
-      this._tick();
+      this._scheduleSteps();
     }
   }
 
   setMusicVolume(value) {
     this.musicVol = Math.max(0, Math.min(1, value));
-    this._applyMixLevels();
-  }
-
-  setRainVolume(value) {
-    this.rainVol = Math.max(0, Math.min(1, value));
     this._applyMixLevels();
   }
 

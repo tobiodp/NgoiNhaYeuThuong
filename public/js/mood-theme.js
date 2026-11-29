@@ -20,7 +20,7 @@ function syncMoodInputs(mood) {
   });
 }
 
-function updateMascot(mood, { pop = false, nextQuote = false } = {}) {
+function updateMascot(mood, { pop = false, nextQuote = false, showBubble = false } = {}) {
   const theme = MOOD_THEMES[mood] || MOOD_THEMES.calm;
   if (nextQuote) {
     quoteIndex = (quoteIndex + 1) % theme.quotes.length;
@@ -33,8 +33,10 @@ function updateMascot(mood, { pop = false, nextQuote = false } = {}) {
   } else if (mascotBubble) {
     mascotBubble.textContent = theme.quotes[quoteIndex];
   }
-  if (pop && mascotBubble) {
-    mascotBubble.classList.remove('hidden');
+  if (showBubble && mascotBubble) {
+    mascotBubble.classList.remove('hidden', 'is-entering');
+    void mascotBubble.offsetWidth;
+    mascotBubble.classList.add('is-entering');
   }
   if (mascotMouth && theme.mouthPath) {
     mascotMouth.setAttribute('d', theme.mouthPath);
@@ -58,7 +60,7 @@ export function applyMoodTheme(mood, { persist = true, notify = true } = {}) {
   }
 
   syncMoodInputs(validMood);
-  updateMascot(validMood, { pop: notify });
+  updateMascot(validMood, { pop: notify, showBubble: false });
 
   if (notify) {
     window.dispatchEvent(new CustomEvent('nyt:moodchange', { detail: { mood: validMood } }));
@@ -85,8 +87,7 @@ mascotCloseBtn?.addEventListener('click', (event) => {
 });
 
 mascotStickerBtn?.addEventListener('click', () => {
-  mascotBubble?.classList.remove('hidden');
-  updateMascot(currentMood, { pop: true, nextQuote: true });
+  updateMascot(currentMood, { pop: true, nextQuote: true, showBubble: true });
 });
 
 let savedMood = 'calm';

@@ -226,6 +226,29 @@ function initSqliteMigrations(rawDb) {
   ensureSqliteUsernameIndex(rawDb);
 }
 
+const TRANSIENT_PG_CODES = new Set([
+  'ECONNRESET',
+  'EPIPE',
+  'ETIMEDOUT',
+  'ECONNREFUSED',
+  'ENOTFOUND',
+  '57P01',
+  '57P02',
+  '57P03',
+  '08006',
+  '08003'
+]);
+
+/**
+ * Check whether a PostgreSQL error is caused by a dropped idle socket or transient pooler reset.
+ */
+function isTransientPgError(err) {
+  if (!err) return false;
+  if (err.code && TRANSIENT_PG_CODES.has(String(err.code))) return true;
+  const msg = String(err.message || '');
+  return /ECONNRESET|Connection terminated|Client has encountered a connection error|socket hang up/i.test(msg);
+}
+
 let db;
 let pgPool = null;
 let initPromise = null;
@@ -235,8 +258,29 @@ if (envConfig.dbClient === 'postgres') {
     connectionString: envConfig.databaseUrl,
     ssl: envConfig.databaseSsl
       ? { rejectUnauthorized: envConfig.databaseSslRejectUnauthorized }
-      : false
+      : false,
+    max: 10,
+    idleTimeoutMillis: 20000,
+    connectionTimeoutMillis: 10000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10000
   });
+
+  pgPool.on('error', (err) => {
+    console.warn('[PG Pool] Idle client reset:', err.message);
+  });
+
+  const rawQuery = pgPool.query.bind(pgPool);
+  pgPool.query = function resilientQuery(...args) {
+    if (typeof args[args.length - 1] === 'function') {
+      return rawQuery(...args);
+    }
+    return rawQuery(...args).catch(async (err) => {
+      if (!isTransientPgError(err)) throw err;
+      await new Promise((resolve) => setTimeout(resolve, 180));
+      return rawQuery(...args);
+    });
+  };
 
   db = {
     client: 'postgres',

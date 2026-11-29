@@ -83,10 +83,6 @@
       <input id="lofiVolume" type="range" min="0" max="100" value="60">
     </div>
     <div class="slider-row">
-      <label for="rainVolume">Trộn tiếng mưa rơi (<span id="rainVolumeLabel">35%</span>)</label>
-      <input id="rainVolume" type="range" min="0" max="100" value="35">
-    </div>
-    <div class="slider-row">
       <label for="sleepTimer">Hẹn giờ tắt <span id="sleepCountdown" class="muted"></span></label>
       <select id="sleepTimer">
         <% sleepTimers.forEach((opt) => { %>
@@ -110,7 +106,7 @@
         <svg class="ic ic-brand"><use href="#ic-mic"></use></svg>
         <span>Podcast chữa lành · <%= podcastChannel.name %></span>
       </h2>
-      <p class="muted">Giọng đọc ấm áp từ <%= podcastChannel.name %> — chọn một tập bên dưới để mở trình phát gọn nhẹ.</p>
+      <p class="muted">Giọng đọc ấm áp từ <%= podcastChannel.name %> — chọn một tập bên dưới để tự động phát ngay.</p>
     </div>
     <span class="podcast-channel-badge">
       <svg class="ic ic-xs"><use href="#ic-headphones"></use></svg>

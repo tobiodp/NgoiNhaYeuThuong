@@ -1,0 +1,304 @@
+<%
+  const leadArticle = handbookArticles[0];
+  const gradeArticles = handbookArticles.filter((item) => item.section === 'grade');
+  const counselingArticles = handbookArticles.filter(
+    (item) => item.section === 'counseling' && item.id !== leadArticle.id
+  );
+  const pressureArticles = handbookArticles.filter((item) => item.section === 'pressure');
+%>
+
+<section id="handbookWorkspace" class="handbook-workspace" aria-label="Cổng tin tức Cẩm nang tâm lý học đường">
+  <header class="hb-masthead card">
+    <div class="hb-masthead-copy">
+      <div class="hb-kicker">
+        <span class="hb-kicker-dot" aria-hidden="true"></span>
+        Phòng Tham vấn Học đường · Cẩm nang chuyên đề
+      </div>
+      <h1>Cẩm nang Sức khỏe Tinh thần</h1>
+      <p>
+        Kiến thức tâm lý học đường biên tập ngắn gọn theo khối lớp và chuyên mục — bấm vào bất kỳ tin nào để đọc chi tiết.
+      </p>
+    </div>
+
+    <div class="hb-masthead-actions">
+      <a href="/relax" class="hb-secondary-btn">Góc Thư giãn</a>
+      <a href="/" class="hb-cta-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        </svg>
+        Nhắn cho Thầy/Cô
+      </a>
+    </div>
+  </header>
+
+  <!-- 24h-inspired News Hero: Left Lead + 3 Compact Grade Cards | Right Auto+Wheel Scrolling Ticker -->
+  <section class="hb-news-hero" aria-label="Tin tiêu điểm và bản tin cuộn">
+    <div class="hb-lead-col card">
+      <% if (leadArticle) { %>
+        <button
+          type="button"
+          class="hb-lead-card"
+          data-article-id="<%= leadArticle.id %>"
+          aria-label="Đọc bài tiêu điểm: <%= leadArticle.title %>"
+        >
+          <div class="hb-lead-photo">
+            <img
+              src="<%= leadArticle.imageUrl %>"
+              alt="<%= leadArticle.imageAlt || leadArticle.title %>"
+              loading="eager"
+              referrerpolicy="no-referrer"
+            />
+            <span class="hb-pill hb-pill-accent"><%= leadArticle.badge %></span>
+          </div>
+
+          <div class="hb-lead-body">
+            <div class="hb-article-meta">
+              <span class="hb-cat-tag"><%= leadArticle.categoryLabel %></span>
+              <span class="hb-read-time"><%= leadArticle.readTime %></span>
+            </div>
+            <h2><%= leadArticle.title %></h2>
+            <p><%= leadArticle.excerpt %></p>
+            <span class="hb-read-more">Đọc bài chi tiết &rarr;</span>
+          </div>
+        </button>
+      <% } %>
+
+      <div class="hb-sub-grid" role="list" aria-label="Hành trang theo từng khối lớp">
+        <% gradeArticles.forEach((article) => { %>
+          <button
+            type="button"
+            class="hb-sub-card"
+            data-tone="<%= article.tone %>"
+            role="listitem"
+            data-article-id="<%= article.id %>"
+            aria-label="Đọc bài <%= article.title %>"
+          >
+            <% if (article.imageUrl) { %>
+              <div class="hb-sub-photo">
+                <img
+                  src="<%= article.imageUrl %>"
+                  alt="<%= article.imageAlt || article.title %>"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+            <% } %>
+            <div class="hb-sub-top">
+              <span class="hb-grade-badge"><%= article.categoryLabel %></span>
+              <span class="hb-sub-tag"><%= article.badge %></span>
+            </div>
+            <h3><%= article.title.replace(/^Khối \d+\s+—\s+/, '') %></h3>
+          </button>
+        <% }) %>
+      </div>
+    </div>
+
+    <aside class="hb-ticker-panel card" aria-label="Bản tin nổi bật cuộn tự động">
+      <div class="hb-ticker-head">
+        <div class="hb-ticker-title-wrap">
+          <span class="hb-live-dot" aria-hidden="true"></span>
+          <h2>Bản tin nổi bật</h2>
+        </div>
+      </div>
+
+      <p class="hb-ticker-hint">Tự động cuộn · Rê chuột hoặc lăn để xem tự do</p>
+
+      <div id="hbTickerViewport" class="hb-ticker-viewport">
+        <div id="hbTickerTrack" class="hb-ticker-track">
+          <% handbookArticles.forEach((article, idx) => { %>
+            <button
+              type="button"
+              class="hb-ticker-item"
+              data-article-id="<%= article.id %>"
+              aria-label="Đọc tin <%= idx + 1 %>: <%= article.shortHeadline %>"
+            >
+              <div class="hb-ticker-item-meta">
+                <span class="hb-ticker-cat"><%= article.categoryLabel %></span>
+                <% if (article.forParents) { %>
+                  <span class="hb-parent-pill">Phụ huynh</span>
+                <% } %>
+                <span class="hb-ticker-time"><%= article.readTime %></span>
+              </div>
+              <span class="hb-ticker-headline"><%= article.shortHeadline %></span>
+            </button>
+          <% }) %>
+
+          <% handbookArticles.forEach((article) => { %>
+            <button
+              type="button"
+              class="hb-ticker-item"
+              data-article-id="<%= article.id %>"
+              tabindex="-1"
+              aria-hidden="true"
+            >
+              <div class="hb-ticker-item-meta">
+                <span class="hb-ticker-cat"><%= article.categoryLabel %></span>
+                <% if (article.forParents) { %>
+                  <span class="hb-parent-pill">Phụ huynh</span>
+                <% } %>
+                <span class="hb-ticker-time"><%= article.readTime %></span>
+              </div>
+              <span class="hb-ticker-headline"><%= article.shortHeadline %></span>
+            </button>
+          <% }) %>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 2-Column Category News Boxes (24h rhythm: 1 feature row + compact headline rows) -->
+  <section class="hb-sections-grid" aria-label="Chuyên mục Cẩm nang">
+    <div class="hb-section-box card">
+      <div class="hb-section-bar">
+        <span class="hb-section-accent" aria-hidden="true"></span>
+        <h2>Phòng Tham vấn &amp; Tự chăm sóc</h2>
+      </div>
+
+      <div class="hb-news-list" role="list">
+        <% counselingArticles.forEach((article) => { %>
+          <button
+            type="button"
+            class="hb-news-row"
+            data-tone="<%= article.tone %>"
+            role="listitem"
+            data-article-id="<%= article.id %>"
+            aria-label="Đọc bài: <%= article.title %>"
+          >
+            <% if (article.imageUrl) { %>
+              <div class="hb-row-photo">
+                <img
+                  src="<%= article.imageUrl %>"
+                  alt="<%= article.imageAlt || article.title %>"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+            <% } %>
+            <div class="hb-news-copy">
+              <div class="hb-article-meta">
+                <span class="hb-cat-tag"><%= article.badge %></span>
+                <span class="hb-read-time"><%= article.readTime %></span>
+              </div>
+              <h3><%= article.title %></h3>
+              <p><%= article.excerpt %></p>
+            </div>
+          </button>
+        <% }) %>
+      </div>
+    </div>
+
+    <div class="hb-section-box card">
+      <div class="hb-section-bar">
+        <span class="hb-section-accent hb-section-accent-warm" aria-hidden="true"></span>
+        <h2>Áp lực, Tuổi dậy thì &amp; Góc Phụ huynh</h2>
+      </div>
+
+      <div class="hb-news-list" role="list">
+        <% pressureArticles.forEach((article) => { %>
+          <button
+            type="button"
+            class="hb-news-row"
+            data-tone="<%= article.tone %>"
+            role="listitem"
+            data-article-id="<%= article.id %>"
+            aria-label="Đọc bài: <%= article.title %>"
+          >
+            <% if (article.imageUrl) { %>
+              <div class="hb-row-photo">
+                <img
+                  src="<%= article.imageUrl %>"
+                  alt="<%= article.imageAlt || article.title %>"
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                />
+              </div>
+            <% } %>
+            <div class="hb-news-copy">
+              <div class="hb-article-meta">
+                <span class="hb-cat-tag"><%= article.categoryLabel %></span>
+                <% if (article.forParents && article.categoryLabel !== 'Góc Phụ huynh') { %>
+                  <span class="hb-parent-pill">Phụ huynh</span>
+                <% } %>
+                <span class="hb-read-time"><%= article.readTime %></span>
+              </div>
+              <h3><%= article.title %></h3>
+              <p><%= article.excerpt %></p>
+            </div>
+          </button>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Myth vs Fact Cards -->
+  <section class="hb-myth-section card" aria-labelledby="hbMythHeading">
+    <div class="hb-myth-head">
+      <div>
+        <h2 id="hbMythHeading">Tin đồn &amp; Sự thật về tham vấn tâm lý</h2>
+        <p>Chạm vào từng thẻ để lật xem sự thật đằng sau những hiểu lầm thường gặp.</p>
+      </div>
+    </div>
+
+    <div class="hb-myth-grid">
+      <% mythCards.forEach((item) => { %>
+        <button
+          type="button"
+          class="hb-flip-card"
+          aria-pressed="false"
+          aria-label="Tin đồn: <%= item.myth %>. Bấm để xem sự thật"
+        >
+          <span class="hb-flip-inner">
+            <span class="hb-flip-face hb-flip-front">
+              <span class="hb-face-tag hb-face-myth">Tin đồn</span>
+              <span class="hb-face-text"><%= item.myth %></span>
+            </span>
+            <span class="hb-flip-face hb-flip-back">
+              <span class="hb-face-tag hb-face-truth">Sự thật</span>
+              <span class="hb-face-text"><%= item.truth %></span>
+            </span>
+          </span>
+        </button>
+      <% }) %>
+    </div>
+  </section>
+</section>
+
+<!-- CSP-safe embedded article dataset parsed by /js/handbook.js -->
+<div id="hbArticlesData" class="hidden" data-articles="<%= JSON.stringify(handbookArticles) %>"></div>
+
+<!-- Structured Editorial Article Reader Modal -->
+<div id="hbArticleModal" class="hb-modal hidden" role="dialog" aria-modal="true" aria-labelledby="hbModalTitle">
+  <div class="hb-modal-backdrop" id="hbModalBackdrop"></div>
+  <div class="hb-modal-dialog" role="document">
+    <header class="hb-modal-head">
+      <div class="hb-modal-meta">
+        <span id="hbModalCategory" class="hb-cat-tag"></span>
+        <span id="hbModalParentPill" class="hb-parent-pill hidden">Dành cho Phụ huynh</span>
+        <span id="hbModalReadTime" class="hb-read-time"></span>
+      </div>
+      <button type="button" id="hbModalClose" class="hb-modal-close" aria-label="Đóng bài viết">&times;</button>
+    </header>
+
+    <div class="hb-modal-scroll">
+      <h2 id="hbModalTitle" class="hb-modal-title"></h2>
+      <div id="hbModalCoverWrap" class="hb-modal-cover hidden">
+        <img id="hbModalCoverImg" src="" alt="" referrerpolicy="no-referrer" />
+      </div>
+      <p id="hbModalExcerpt" class="hb-modal-excerpt"></p>
+      <div id="hbModalHighlights" class="hb-modal-highlights"></div>
+
+      <div id="hbModalBody" class="hb-modal-body"></div>
+
+      <blockquote id="hbModalQuote" class="hb-modal-quote"></blockquote>
+    </div>
+
+    <footer class="hb-modal-foot">
+      <div class="hb-modal-nav-group">
+        <button type="button" id="hbModalPrev" class="hb-modal-nav-btn">&larr; Bài trước</button>
+        <span id="hbModalCounter" class="hb-modal-counter">1 / <%= handbookArticles.length %></span>
+        <button type="button" id="hbModalNext" class="hb-modal-nav-btn">Bài tiếp &rarr;</button>
+      </div>
+      <a id="hbModalActionLink" href="/" class="hb-modal-cta">Nhắn cho Thầy/Cô &rarr;</a>
+    </footer>
+  </div>
+</div>

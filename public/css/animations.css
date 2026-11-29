@@ -9,7 +9,7 @@ textarea {
   transition: background-color 0.4s ease, color 0.3s ease, border-color 0.3s ease;
 }
 
-:root[data-mood="overwhelmed"] button:not(.btn-secondary):not(.tab-btn):not(.track-btn):not(.chip-btn):not(.bg-toggle-btn):not(.mood-switch-btn):not(.folder-btn):not(.thread-card):not(.notif-bell-btn):not(.notif-item):not(.mascot-sticker-btn):not(.btn-danger):not(.sticker-btn):not(.cal-cell):not(.cselect-trigger):not(.cselect-option):not(.conv-item):not(.chat-icon-btn):not(.sound-test-btn):not(.sound-toggle-btn):not(.timeline-scroll-bottom):not(.quick-reply-trigger):not(.quick-reply-item),
+:root[data-mood="overwhelmed"] button:not(.btn-secondary):not(.tab-btn):not(.track-btn):not(.chip-btn):not(.bg-toggle-btn):not(.mood-switch-btn):not(.folder-btn):not(.thread-card):not(.notif-bell-btn):not(.notif-item):not(.mascot-sticker-btn):not(.btn-danger):not(.sticker-btn):not(.cal-cell):not(.cselect-trigger):not(.cselect-option):not(.conv-item):not(.chat-icon-btn):not(.sound-test-btn):not(.sound-toggle-btn):not(.timeline-scroll-bottom):not(.quick-reply-trigger):not(.quick-reply-item):not(.hb-lead-card):not(.hb-sub-card):not(.hb-ticker-item):not(.hb-news-row):not(.hb-flip-card):not(.hb-modal-close):not(.hb-modal-nav-btn),
 :root[data-mood="overwhelmed"] .btn-link,
 :root[data-mood="overwhelmed"] .tab-btn.is-active {
   color: #ffffff;
@@ -139,8 +139,8 @@ textarea {
   z-index: 45;
   display: flex;
   align-items: flex-end;
-  gap: 10px;
-  max-width: 340px;
+  gap: 12px;
+  max-width: 390px;
   pointer-events: none;
 }
 
@@ -152,12 +152,12 @@ textarea {
 .mascot-sticker-btn {
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: 4px;
   background: var(--bg-surface);
   color: var(--brand);
-  border: 2px solid var(--brand);
-  border-radius: 20px;
-  padding: 6px 8px;
+  border: 2.5px solid var(--brand);
+  border-radius: 24px;
+  padding: 10px 13px;
   box-shadow: var(--shadow-float);
   animation: mascotFloat 3.6s ease-in-out infinite;
 }
@@ -167,12 +167,12 @@ textarea {
 }
 
 .mascot-svg {
-  width: 48px;
-  height: 48px;
+  width: 72px;
+  height: 72px;
 }
 
 .mascot-name {
-  font-size: 10px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.3px;
 }
@@ -182,26 +182,42 @@ textarea {
   background: var(--bg-surface);
   color: var(--text-main);
   border: 1px solid var(--border-soft);
-  border-radius: 16px 16px 16px 4px;
-  padding: 10px 28px 10px 13px;
-  font-size: 12.5px;
-  line-height: 1.45;
+  border-radius: 18px 18px 18px 6px;
+  padding: 12px 32px 12px 15px;
+  font-size: 13.5px;
+  line-height: 1.48;
   box-shadow: var(--shadow-float);
-  animation: fadeUp 0.35s ease;
+  transform-origin: left bottom;
+  animation: mascotBubbleSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mascot-bubble.is-entering {
+  animation: mascotBubbleSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes mascotBubbleSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
 }
 
 .mascot-close-btn {
   position: absolute;
-  top: 5px;
-  right: 6px;
-  width: 20px;
-  height: 20px;
+  top: 7px;
+  right: 7px;
+  width: 22px;
+  height: 22px;
   padding: 0;
   border-radius: 50%;
   background: var(--bg-soft);
   color: var(--text-muted);
   border: 1px solid var(--border-soft);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1;
   box-shadow: none;
 }
@@ -368,11 +384,20 @@ textarea {
 
 @media (max-width: 720px) {
   .mascot-bubble {
-    display: none;
+    max-width: calc(100vw - 124px);
+    font-size: 12.5px;
   }
   .mascot-widget {
     left: 12px;
     bottom: 12px;
+  }
+  .mascot-sticker-btn {
+    padding: 8px 10px;
+    border-radius: 20px;
+  }
+  .mascot-svg {
+    width: 58px;
+    height: 58px;
   }
 }
 

@@ -62,10 +62,10 @@ export const UI_LABELS = Object.freeze({
 });
 
 export const LOFI_TRACK_IDS = Object.freeze({
-  LOFI_RAIN: 'lofi_rain',
-  LOFI_CAFE: 'lofi_cafe',
-  RAIN_WINDOW: 'rain_window',
-  OCEAN_CALM: 'ocean_calm'
+  WARM_PIANO: 'warm_piano',
+  MUSIC_BOX: 'music_box',
+  KALIMBA: 'kalimba',
+  ACOUSTIC_CAFE: 'acoustic_cafe'
 });
 
 export const BREATH_PHASES = Object.freeze([
@@ -80,7 +80,7 @@ export const MOOD_THEMES = Object.freeze({
   calm: Object.freeze({
     label: 'Khá ổn',
     icon: '☀️',
-    defaultTrack: LOFI_TRACK_IDS.OCEAN_CALM,
+    defaultTrack: LOFI_TRACK_IDS.KALIMBA,
     mouthPath: 'M46 68 Q55 76 64 68',
     quotes: [
       'Chúc em giữ được sự bình yên nhẹ nhàng hôm nay nhé 🌱',
@@ -91,7 +91,7 @@ export const MOOD_THEMES = Object.freeze({
   tired: Object.freeze({
     label: 'Hơi mệt',
     icon: '⛅',
-    defaultTrack: LOFI_TRACK_IDS.LOFI_CAFE,
+    defaultTrack: LOFI_TRACK_IDS.ACOUSTIC_CAFE,
     mouthPath: 'M48 70 Q55 72 62 70',
     quotes: [
       'Mệt rồi thì mình nghỉ một chút nha, không cần vội đâu ☕',
@@ -102,7 +102,7 @@ export const MOOD_THEMES = Object.freeze({
   sad: Object.freeze({
     label: 'Buồn',
     icon: '🌧️',
-    defaultTrack: LOFI_TRACK_IDS.RAIN_WINDOW,
+    defaultTrack: LOFI_TRACK_IDS.MUSIC_BOX,
     mouthPath: 'M48 72 Q55 68 62 72',
     quotes: [
       'Mưa rồi trời sẽ tạnh, mình ngồi đây nghe em kể nhé 🌧️',
@@ -113,7 +113,7 @@ export const MOOD_THEMES = Object.freeze({
   overwhelmed: Object.freeze({
     label: 'Rất áp lực',
     icon: '⛈️',
-    defaultTrack: LOFI_TRACK_IDS.LOFI_RAIN,
+    defaultTrack: LOFI_TRACK_IDS.WARM_PIANO,
     mouthPath: 'M49 71 L61 71',
     quotes: [
       'Thở chậm một nhịp cùng Bé Mầm nhé, em không một mình đâu 🌙',
@@ -124,7 +124,7 @@ export const MOOD_THEMES = Object.freeze({
   anxious: Object.freeze({
     label: 'Lo âu',
     icon: '🌪️',
-    defaultTrack: LOFI_TRACK_IDS.LOFI_RAIN,
+    defaultTrack: LOFI_TRACK_IDS.WARM_PIANO,
     mouthPath: 'M48 70 Q55 69 62 70',
     quotes: [
       'Mọi chuyện rồi sẽ gỡ từng nút nhỏ một, mình ở đây với em 💜',

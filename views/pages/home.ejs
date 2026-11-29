@@ -34,13 +34,64 @@
 
   <aside class="hero-visual-card" aria-label="Cam kết an toàn và bảo mật">
     <svg viewBox="0 0 280 130" class="hero-illustration" aria-hidden="true">
+      <defs>
+        <clipPath id="hvSkyClip">
+          <rect x="19" y="15" width="242" height="100" rx="17" />
+        </clipPath>
+      </defs>
+
+      <!-- Sky backdrop -->
       <rect x="18" y="14" width="244" height="102" rx="18" fill="#eef3fb" stroke="#c9d9ee" stroke-width="2" />
-      <circle cx="212" cy="46" r="18" fill="#ffe09e" opacity="0.9" />
-      <path d="M40 94 Q88 62 142 88 T242 82 L242 104 L40 104 Z" fill="#d9e4f7" />
-      <rect x="66" y="42" width="76" height="54" rx="10" fill="#ffffff" stroke="#2c4a7c" stroke-width="2.2" />
-      <path d="M68 46 L104 72 L140 46" fill="none" stroke="#2c4a7c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-      <circle cx="136" cy="44" r="10" fill="#f29bab" />
-      <text x="136" y="48" text-anchor="middle" font-size="11" fill="#ffffff">♥</text>
+
+      <g clip-path="url(#hvSkyClip)">
+        <!-- Drifting soft pastel cloud -->
+        <g class="hv-cloud" fill="#ffffff" opacity="0.88">
+          <circle cx="152" cy="34" r="7" />
+          <circle cx="161" cy="32" r="9" />
+          <circle cx="170" cy="35" r="6.5" />
+          <rect x="148" y="34" width="26" height="7" rx="3.5" />
+        </g>
+
+        <!-- Glowing sun with pulsing halo -->
+        <g class="hv-sun-group">
+          <circle class="hv-sun-halo" cx="214" cy="44" r="24" fill="#ffe09e" opacity="0.32" />
+          <circle cx="214" cy="44" r="16" fill="#ffe09e" opacity="0.95" />
+        </g>
+
+        <!-- Twinkling stars -->
+        <path class="hv-sparkle hv-sparkle-1" d="M44 33 L45.8 37.2 L50 39 L45.8 40.8 L44 45 L42.2 40.8 L38 39 L42.2 37.2 Z" fill="#9fb9e8" />
+        <path class="hv-sparkle hv-sparkle-2" d="M180 62 L181.3 65.2 L184.5 66.5 L181.3 67.8 L180 71 L178.7 67.8 L175.5 66.5 L178.7 65.2 Z" fill="#f3b1c0" />
+
+        <!-- Rolling hill wave -->
+        <path d="M18 94 Q84 64 148 88 T262 80 L262 116 L18 116 Z" fill="#d9e4f7" />
+
+        <!-- Floating tiny hearts rising from envelope -->
+        <text class="hv-float-heart h1" x="142" y="38" text-anchor="middle" font-size="11" fill="#f28aa0">♥</text>
+        <text class="hv-float-heart h2" x="155" y="46" text-anchor="middle" font-size="9" fill="#f7a9b8">♥</text>
+
+        <!-- Syncing shadow under floating envelope -->
+        <ellipse class="hv-ground-shadow" cx="104" cy="100" rx="34" ry="4.5" fill="#9cb3da" opacity="0.38" />
+
+        <!-- Envelope + peeking letter sheet -->
+        <g class="hv-envelope-group">
+          <!-- Peeking letter note sheet (slides up on hover) -->
+          <g class="hv-letter-sheet">
+            <rect x="74" y="36" width="60" height="38" rx="6" fill="#fffdf8" stroke="#89a6d3" stroke-width="1.6" />
+            <line x1="83" y1="45" x2="124" y2="45" stroke="#b8cbe8" stroke-width="2" stroke-linecap="round" />
+            <line x1="83" y1="52" x2="115" y2="52" stroke="#d1def2" stroke-width="2" stroke-linecap="round" />
+          </g>
+
+          <!-- Envelope front body -->
+          <rect x="66" y="42" width="76" height="52" rx="10" fill="#ffffff" stroke="#2c4a7c" stroke-width="2.2" />
+          <path d="M68 46 L104 71 L140 46" fill="none" stroke="#2c4a7c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+
+          <!-- Beating heart notification badge -->
+          <g class="hv-heart-badge">
+            <circle cx="138" cy="43" r="10.5" fill="#f29bab" stroke="#ffffff" stroke-width="1.6" />
+            <text x="138" y="47" text-anchor="middle" font-size="11" fill="#ffffff">♥</text>
+          </g>
+        </g>
+      </g>
     </svg>
     <ul class="trust-list">
       <li>

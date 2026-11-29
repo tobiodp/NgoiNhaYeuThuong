@@ -125,7 +125,7 @@ after(async () => {
 
 describe('Ngôi nhà yêu thương N-layer integration tests', () => {
   it('renders separated public SSR pages with 200 OK, protects /student and /admin via /login, and redirects /lookup to /', async () => {
-    const publicPages = ['/', '/assessment', '/diary', '/ai-chat', '/login', '/relax'];
+    const publicPages = ['/', '/handbook', '/assessment', '/diary', '/ai-chat', '/login', '/relax'];
     for (const p of publicPages) {
       const res = await fetch(`${baseUrl}${p}`);
       assert.equal(res.status, 200, `Expected 200 for ${p}`);
@@ -149,6 +149,18 @@ describe('Ngôi nhà yêu thương N-layer integration tests', () => {
         assert.match(html, /GAD-7/);
         assert.match(html, /DASS-21/);
         assert.equal(html.includes('Tra cứu mã'), false);
+      }
+      if (p === '/handbook') {
+        assert.match(html, /handbookWorkspace/);
+        assert.match(html, /hbTickerViewport/);
+        assert.match(html, /hbTickerTrack/);
+        assert.match(html, /hbArticleModal/);
+        assert.match(html, /hbArticlesData/);
+        assert.match(html, /tuoi-day-thi-vong-xoan-tieu-cuc/);
+        assert.match(html, /bay-dau-hieu-cha-me-can-luu-y/);
+        assert.match(html, /https:\/\/images\.pexels\.com\/photos\/7176026\//);
+        assert.doesNotMatch(html, /hbTickerToggle/);
+        assert.doesNotMatch(html, /\/images\/handbook\//);
       }
       if (p === '/login') {
         assert.match(html, /unifiedLoginForm/);

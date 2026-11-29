@@ -5,6 +5,7 @@ import { pageController } from '../controllers/page.controller.js';
 const router = Router();
 
 router.get(PAGE_ROUTES.HOME, pageController.home);
+router.get(PAGE_ROUTES.HANDBOOK, pageController.handbook);
 router.get(PAGE_ROUTES.LOGIN, pageController.login);
 router.get(PAGE_ROUTES.ASSESSMENT, pageController.assessment);
 router.get(PAGE_ROUTES.DIARY, pageController.diary);

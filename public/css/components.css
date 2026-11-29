@@ -45,6 +45,8 @@
 }
 
 .hero-visual-card {
+  position: relative;
+  overflow: hidden;
   background: var(--bg-surface-glass, var(--bg-surface));
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-soft);
@@ -53,11 +55,144 @@
   box-shadow: var(--shadow-elevated);
   display: grid;
   gap: 12px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.hero-visual-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.45) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.75s ease;
+  pointer-events: none;
+}
+
+.hero-visual-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--chat-accent, #87a7d6);
+  box-shadow: 0 18px 36px rgba(44, 74, 124, 0.14);
+}
+
+.hero-visual-card:hover::after {
+  transform: translateX(120%);
 }
 
 .hero-illustration {
   width: 100%;
   max-height: 150px;
+  overflow: visible;
+}
+
+.hv-envelope-group {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hvEnvelopeFloat 3.6s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-visual-card:hover .hv-envelope-group {
+  animation-play-state: paused;
+  transform: translateY(-4px) rotate(-2deg);
+}
+
+.hv-letter-sheet {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-visual-card:hover .hv-letter-sheet {
+  transform: translateY(-11px);
+}
+
+.hv-ground-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hvShadowSync 3.6s ease-in-out infinite;
+}
+
+.hv-sun-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hvSunHalo 4.2s ease-in-out infinite;
+}
+
+.hv-cloud {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hvCloudDrift 7.5s ease-in-out infinite;
+}
+
+.hv-heart-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hvHeartBeat 2.2s ease-in-out infinite;
+}
+
+.hv-float-heart {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+
+.hv-float-heart.h1 {
+  animation: hvHeartRise 3.2s ease-out infinite;
+}
+
+.hv-float-heart.h2 {
+  animation: hvHeartRise 3.2s ease-out 1.6s infinite;
+}
+
+.hv-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.hv-sparkle-1 {
+  animation: hvSparkleTwinkle 2.8s ease-in-out infinite;
+}
+
+.hv-sparkle-2 {
+  animation: hvSparkleTwinkle 2.8s ease-in-out 1.4s infinite;
+}
+
+@keyframes hvEnvelopeFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes hvShadowSync {
+  0%, 100% { transform: scaleX(1); opacity: 0.38; }
+  50% { transform: scaleX(0.84); opacity: 0.22; }
+}
+
+@keyframes hvSunHalo {
+  0%, 100% { transform: scale(1); opacity: 0.32; }
+  50% { transform: scale(1.18); opacity: 0.56; }
+}
+
+@keyframes hvCloudDrift {
+  0%, 100% { transform: translateX(-6px); }
+  50% { transform: translateX(8px); }
+}
+
+@keyframes hvHeartBeat {
+  0%, 100% { transform: scale(1); }
+  20% { transform: scale(1.14); }
+  36% { transform: scale(0.96); }
+  52% { transform: scale(1.1); }
+}
+
+@keyframes hvHeartRise {
+  0% { transform: translateY(8px) scale(0.65); opacity: 0; }
+  25% { opacity: 0.95; }
+  100% { transform: translateY(-20px) scale(1.05); opacity: 0; }
+}
+
+@keyframes hvSparkleTwinkle {
+  0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.45; }
+  50% { transform: scale(1.18) rotate(18deg); opacity: 1; }
 }
 
 .trust-list {
@@ -74,6 +209,15 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.hero-visual-card:hover .trust-list li {
+  color: var(--text-main);
+}
+
+.trust-list li:hover {
+  transform: translateX(3px);
 }
 
 /* Notices */

@@ -1,5 +1,6 @@
 export const PAGE_ROUTES = Object.freeze({
   HOME: '/',
+  HANDBOOK: '/handbook',
   LOGIN: '/login',
   ASSESSMENT: '/assessment',
   DIARY: '/diary',
@@ -66,6 +67,7 @@ export const LAYOUTS = Object.freeze({
 
 export const VIEWS = Object.freeze({
   HOME: 'pages/home',
+  HANDBOOK: 'pages/handbook',
   LOGIN: 'pages/login',
   ASSESSMENT: 'pages/assessment',
   DIARY: 'pages/diary',

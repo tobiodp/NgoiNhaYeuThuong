@@ -7,3 +7,4 @@ export * from './routes.constants.js';
 export * from './relax.constants.js';
 export * from './diary.constants.js';
 export * from './assessment.constants.js';
+export * from './handbook.constants.js';

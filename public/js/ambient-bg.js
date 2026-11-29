@@ -252,16 +252,6 @@ if (canvas && !prefersReducedMotion) {
         if (s.life <= 0) shootingStar = null;
       }
     }
-
-    if (mouse.x > 0 && mouse.y > 0) {
-      const glow = ctx.createRadialGradient(mouse.x, mouse.y, 4, mouse.x, mouse.y, 130);
-      glow.addColorStop(0, currentMood === 'overwhelmed' ? 'rgba(94, 196, 168, 0.12)' : 'rgba(255, 255, 255, 0.18)');
-      glow.addColorStop(1, 'transparent');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(mouse.x, mouse.y, 130, 0, Math.PI * 2);
-      ctx.fill();
-    }
   }
 
   function frame() {

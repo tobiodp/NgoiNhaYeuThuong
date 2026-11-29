@@ -1,34 +1,34 @@
 export const LOFI_TRACK_IDS = Object.freeze({
-  LOFI_RAIN: 'lofi_rain',
-  LOFI_CAFE: 'lofi_cafe',
-  RAIN_WINDOW: 'rain_window',
-  OCEAN_CALM: 'ocean_calm'
+  WARM_PIANO: 'warm_piano',
+  MUSIC_BOX: 'music_box',
+  KALIMBA: 'kalimba',
+  ACOUSTIC_CAFE: 'acoustic_cafe'
 });
 
 export const LOFI_TRACKS = Object.freeze([
   Object.freeze({
-    id: LOFI_TRACK_IDS.LOFI_RAIN,
-    icon: '🌧️',
-    title: 'Đêm mưa Lo-fi',
-    subtitle: 'Hợp âm piano ấm áp & nhịp chậm dễ chịu'
+    id: LOFI_TRACK_IDS.WARM_PIANO,
+    icon: '🎹',
+    title: 'Piano chiều muộn',
+    subtitle: 'Hợp âm piano điện trầm ấm kết hợp giai điệu chậm nhẹ'
   }),
   Object.freeze({
-    id: LOFI_TRACK_IDS.LOFI_CAFE,
+    id: LOFI_TRACK_IDS.MUSIC_BOX,
+    icon: '🎼',
+    title: 'Hộp nhạc Ghibli',
+    subtitle: 'Tiếng hộp nhạc trong trẻo, ngân nhẹ từng nốt dịu lòng'
+  }),
+  Object.freeze({
+    id: LOFI_TRACK_IDS.KALIMBA,
+    icon: '🪵',
+    title: 'Đàn Kalimba mộc mạc',
+    subtitle: 'Tiếng đàn ngón tay gỗ gảy rải đều, ấm áp gần gũi'
+  }),
+  Object.freeze({
+    id: LOFI_TRACK_IDS.ACOUSTIC_CAFE,
     icon: '☕',
-    title: 'Góc học bài yên tĩnh',
-    subtitle: 'Giai điệu Rhodes nhẹ nhàng & tiếng đĩa than'
-  }),
-  Object.freeze({
-    id: LOFI_TRACK_IDS.RAIN_WINDOW,
-    icon: '🪟',
-    title: 'Tiếng mưa bên cửa sổ',
-    subtitle: 'Âm thanh mưa rơi đều giúp dịu đầu óc'
-  }),
-  Object.freeze({
-    id: LOFI_TRACK_IDS.OCEAN_CALM,
-    icon: '🌊',
-    title: 'Sóng biển ban mai',
-    subtitle: 'Nhịp sóng rì rào thư giãn sâu'
+    title: 'Quán Café Acoustic',
+    subtitle: 'Hợp âm Rhodes & Guitar nhẹ, nhịp mềm ngồi viết nhật ký'
   })
 ]);
 

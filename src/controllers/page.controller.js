@@ -9,6 +9,8 @@ import {
   DIARY_PROMPTS,
   DIARY_STICKERS,
   EMERGENCY_HOTLINES,
+  HANDBOOK_ARTICLES,
+  HANDBOOK_MYTH_CARDS,
   LAYOUTS,
   LETTER_CATEGORIES,
   LETTER_PRIORITIES,
@@ -61,6 +63,18 @@ export const pageController = {
         assessmentSummaries: ASSESSMENT_SUMMARIES,
         assessmentDisclaimer: ASSESSMENT_MEDICAL_DISCLAIMER,
         limits: VALIDATION_LIMITS
+      })
+    );
+  },
+
+  handbook(req, res) {
+    res.render(
+      VIEWS.HANDBOOK,
+      sharedViewModel(PAGE_ROUTES.HANDBOOK, `Cẩm nang tâm lý | ${SITE_META.BRAND_NAME}`, '/js/handbook.js', {
+        extraCss: '/css/handbook.css',
+        currentUser: req.session?.user || null,
+        handbookArticles: HANDBOOK_ARTICLES,
+        mythCards: HANDBOOK_MYTH_CARDS
       })
     );
   },

@@ -16,8 +16,6 @@ const lofiAutoplayHint = document.getElementById('lofiAutoplayHint');
 const lofiTrackGrid = document.getElementById('lofiTrackGrid');
 const lofiVolume = document.getElementById('lofiVolume');
 const lofiVolumeLabel = document.getElementById('lofiVolumeLabel');
-const rainVolume = document.getElementById('rainVolume');
-const rainVolumeLabel = document.getElementById('rainVolumeLabel');
 const sleepTimer = document.getElementById('sleepTimer');
 const sleepCountdown = document.getElementById('sleepCountdown');
 const localAudioInput = document.getElementById('localAudioInput');
@@ -32,8 +30,8 @@ const podcastNowTag = document.getElementById('podcastNowTag');
 const podcastCloseBtn = document.getElementById('podcastCloseBtn');
 
 const engine = new LofiEngine();
-let selectedTrackId = LOFI_TRACK_IDS.LOFI_RAIN;
-let selectedTrackTitle = '🌧️ Đêm mưa Lo-fi';
+let selectedTrackId = LOFI_TRACK_IDS.WARM_PIANO;
+let selectedTrackTitle = '🎹 Piano chiều muộn';
 let userManuallyPaused = false;
 let sleepIntervalId = null;
 let sleepRemainingSec = 0;
@@ -44,6 +42,7 @@ function closePodcastPlayer() {
   if (!activePodcastId && podcastPlayerStage?.classList.contains('hidden')) return;
   activePodcastId = null;
   if (podcastIframe) {
+    podcastIframe.onload = null;
     podcastIframe.removeAttribute('src');
   }
   podcastPlayerStage?.classList.add('hidden');
@@ -79,7 +78,15 @@ function openPodcastEpisode(btn) {
 
   if (podcastIframe) {
     const origin = encodeURIComponent(window.location.origin);
-    podcastIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?playsinline=1&rel=0&enablejsapi=1&origin=${origin}&widget_referrer=${origin}`;
+    podcastIframe.onload = () => {
+      try {
+        podcastIframe.contentWindow?.postMessage(
+          JSON.stringify({ event: 'command', func: 'playVideo', args: [] }),
+          'https://www.youtube.com'
+        );
+      } catch {}
+    };
+    podcastIframe.src = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${origin}&widget_referrer=${origin}`;
   }
 
   podcastPlayerStage?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -180,7 +187,8 @@ async function attemptAutoPlay() {
     lofiAutoplayHint.classList.remove('hidden');
   }
 
-  const unlockOnce = async () => {
+  const unlockOnce = async (event) => {
+    if (event?.target?.closest?.('#podcastSection')) return;
     if (userManuallyPaused || engine.isPlaying() || (localAudioPlayer && !localAudioPlayer.paused)) {
       return;
     }
@@ -206,7 +214,7 @@ lofiToggleBtn?.addEventListener('click', async () => {
 lofiTrackGrid?.addEventListener('click', async (event) => {
   const btn = event.target.closest('button[data-track-id]');
   if (!btn) return;
-  selectTrackButton(btn.dataset.trackId || LOFI_TRACK_IDS.LOFI_RAIN);
+  selectTrackButton(btn.dataset.trackId || LOFI_TRACK_IDS.WARM_PIANO);
 
   if (engine.isPlaying()) {
     engine.setTrack(selectedTrackId);
@@ -235,12 +243,6 @@ lofiVolume?.addEventListener('input', () => {
   const pct = Number(lofiVolume.value);
   if (lofiVolumeLabel) lofiVolumeLabel.textContent = `${pct}%`;
   engine.setMusicVolume(pct / 100);
-});
-
-rainVolume?.addEventListener('input', () => {
-  const pct = Number(rainVolume.value);
-  if (rainVolumeLabel) rainVolumeLabel.textContent = `${pct}%`;
-  engine.setRainVolume(pct / 100);
 });
 
 sleepTimer?.addEventListener('change', () => {

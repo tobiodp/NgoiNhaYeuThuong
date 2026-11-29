@@ -69,7 +69,7 @@ export function createApp() {
         scriptSrc: ["'self'"],
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-        imgSrc: ["'self'", 'data:'],
+        imgSrc: ["'self'", 'data:', 'https://images.pexels.com'],
         mediaSrc: ["'self'", 'blob:', 'data:'],
         frameSrc: ["'self'", 'https://www.youtube-nocookie.com', 'https://www.youtube.com'],
         connectSrc: ["'self'"],
@@ -80,6 +80,15 @@ export function createApp() {
       }
     },
     referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
+  }));
+
+  app.use(express.static(path.join(ROOT_DIR, 'public'), {
+    etag: false,
+    maxAge: 0,
+    setHeaders(res) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+    }
   }));
 
   app.use(express.json({ limit: VALIDATION_LIMITS.JSON_BODY_LIMIT, type: 'application/json' }));
@@ -104,15 +113,6 @@ export function createApp() {
     res.set(HEADERS.CACHE_CONTROL, HEADERS.NO_STORE);
     next();
   });
-
-  app.use(express.static(path.join(ROOT_DIR, 'public'), {
-    etag: false,
-    maxAge: 0,
-    setHeaders(res) {
-      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-    }
-  }));
 
   app.use((_req, res, next) => {
     res.locals.assetVersion = ASSET_VERSION;
